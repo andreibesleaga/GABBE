@@ -17,6 +17,13 @@ license:
   - CC-BY-SA-4.0
 version: 1.2.0
 date-released: "2026-11-22"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.18719976"
+    description: "All versions of GABBE on Zenodo; resolves to the latest"
+  - type: doi
+    value: "10.5281/zenodo.25038709"
+    description: "GABBE 1.2.0 on Zenodo"
 keywords:
   - agentic software engineering
   - coding agents

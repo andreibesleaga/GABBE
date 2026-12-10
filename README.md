@@ -1,6 +1,8 @@
 # GABBE (Generative Architectural Brain Base Engine)
 ## Agentic Software R&D Engineering Kit
 
+**Status: stable.** Maintenance and security updates only; no new features are planned.
+
 <!-- mcp-name: io.github.andreibesleaga/gabbe -->
 
 ## Quick Reference
@@ -932,6 +934,15 @@ gabbe brain evolve --skill tdd-cycle
 ```bash
 gabbe verify
 ```
+
+---
+
+## Citation
+
+Releases are archived on Zenodo. All versions:
+[10.5281/zenodo.18719976](https://doi.org/10.5281/zenodo.18719976); version 1.2.0:
+[10.5281/zenodo.25038709](https://doi.org/10.5281/zenodo.25038709). Citation data is in
+[CITATION.cff](CITATION.cff).
 
 ---
 

@@ -1,5 +1,8 @@
 # GABBE roadmap
 
+> **Status (10 Dec 2026).** GABBE is in maintenance: maintenance and security updates only. The items below are
+> not scheduled; they record what would be built next, and in which order.
+
 What is planned after 1.2.0, in the order it should be built. Nothing here ships until it is written, tested and released; the [CHANGELOG](../CHANGELOG.md) records what did.
 
 ## 1. Agent hooks

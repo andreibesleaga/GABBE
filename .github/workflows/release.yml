@@ -71,7 +71,7 @@ jobs:
           cyclonedx-py environment --output-format JSON --spec-version 1.6 --pyproject pyproject.toml --output-file sbom.json "$RUNNER_TEMP/sbom-venv/bin/python"
 
       - name: Attach artifacts to release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
         with:
           files: |
             dist/*
@@ -104,7 +104,7 @@ jobs:
           tar -czf "dist/gabbe-kit.tar.gz" agents docs scripts/init.py install.sh install.ps1 bin/install.js package.json README.md LICENSE LICENSE-CODE
 
       - name: Attach npm + kit tarballs to release
-        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
+        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3
         with:
           files: |
             ./*.tgz

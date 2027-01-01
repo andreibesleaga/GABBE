@@ -27,7 +27,7 @@ Estimate your own uncertainty for the task/step and let it drive how much you cl
 Map this to the autonomy posture (`GABBE_AUTONOMY`):
 - **ask** — clarify on any non-trivial ambiguity.
 - **hybrid** (default) — auto-proceed when interpretation is unambiguous *and* the action is reversible *and* within budget; otherwise clarify.
-- **auto** — proceed silently for cheap/reversible work, but still **always** pause for expensive, SOTA, or irreversible actions (per AGENTS.md §9 and Article X).
+- **auto** — proceed silently for cheap/reversible work, but still **always** pause for expensive, SOTA, or irreversible actions (per the project rules §9 and Article X).
 
 Keep it proportionate: cap the question batch (≈3–6 high-value questions per step) so clarifying helps rather than annoys. Lead with the one question whose answer changes the most.
 

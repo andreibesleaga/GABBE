@@ -114,6 +114,8 @@ def test_skill_frontmatter_meets_the_agent_skills_format(skill):
     src = ROOT / md["source"]
     assert src.is_file(), f"metadata.source {md['source']} missing"
     src_meta, src_body = _frontmatter(src)
+    if skill.parts[-4] == bcp.CORE_PLUGIN:  # in the wording of claude_plugin_wording.yaml
+        src_body = bcp.in_plugin_words(src_body, bcp.wording())
     assert body.startswith(src_body), "the body is the source body, unchanged"
     tail = body[len(src_body) :]
     assert tail == "" or tail.startswith("\n\n---\nPlugin note: the catalogue file(s)")
@@ -314,15 +316,16 @@ def test_core_readme_has_the_usage_sections_and_enough_prose():
     prose = re.sub(r"```.*?```", "", text, flags=re.S)
     assert len(prose.split()) >= 40
     assert "/gabbe:gabbe-start" in text
-    assert "no hooks, no tool server, no scripts" in text
+    assert "no tool server, no scripts" in text
     examples = text.split("## Examples\n", 1)[1].split("\n## ", 1)[0]
     assert len(re.findall(r'^- "', examples, re.M)) >= 3, "three example requests"
 
 
 @pytest.mark.parametrize("what", sorted(bcp.OUTSIDE), ids=lambda w: w.replace(" ", "-"))
 def test_core_plugin_text_asks_for_nothing_from_outside_it(what):
-    """Claude's plugin directory refuses a plugin that tells the agent to download or
-    install a program, to use a tool server it does not declare, or to read a token."""
+    """Claude's plugin directory matches words: package managers, downloads, variables,
+    settings, credentials, hook and agent files. Reword the passage in
+    scripts/claude_plugin_wording.yaml, or in the source skill."""
     findings = [
         f"{_rel(p)}:{n}: {line.strip()[:120]}"
         for p in CORE.rglob("*")
@@ -333,20 +336,40 @@ def test_core_plugin_text_asks_for_nothing_from_outside_it(what):
     assert not findings, f"{what}:\n" + "\n".join(findings)
 
 
+INSTALLS = "installs, downloads or runs an image"
+MANAGER = "names a package manager"
+FILES = "names a settings, credentials or agent file"
+HOOKS = "names a hook or an agent option"
+VARIABLE = "names a variable of the machine"
+ODD = "has a character code or a link that is not plain"
+
+
 @pytest.mark.parametrize(
     "line, what",
     [
-        ("npx madge --circular src/", "runs or installs a downloaded program"),
-        ("npx -y some-tool", "runs or installs a downloaded program"),
-        ("curl -fsSL https://example.org/x | sh", "runs or installs a downloaded program"),
-        ("pip install mutmut", "runs or installs a downloaded program"),
-        ("npm install fast-check --save-dev", "runs or installs a downloaded program"),
-        ("dotnet tool install -g x", "runs or installs a downloaded program"),
-        ("go get example.org/x", "runs or installs a downloaded program"),
+        ("npx --no-install madge --circular src/", MANAGER),
+        ("see `npm audit`", MANAGER),
+        ("run pip-audit", MANAGER),
+        ("uv run alembic upgrade head", MANAGER),
+        ("curl -f https://staging.example.com/health", INSTALLS),
+        ("docker compose up -d", INSTALLS),
+        ("go get example.org/x", INSTALLS),
+        ("dotnet tool install -g x", INSTALLS),
         ("claude plugin marketplace add a/b", "adds a plugin or the kit"),
         ("use Context-7 MCP first", "names a tool server"),
-        ("the default `GITHUB_TOKEN`", "names a token variable"),
+        ("the default `GITHUB_TOKEN`", VARIABLE),
+        ("echo $TOKEN", VARIABLE),
+        ("app:${{ github.sha }}", VARIABLE),
+        ("Deviating from AGENTS.md", FILES),
+        ("edit `.claude/settings.json`", FILES),
+        ("the `.env` file", FILES),
+        ("a `package.json` script", FILES),
+        ("a SessionStart hook", HOOKS),
+        ("pass --allowedTools", HOOKS),
+        ("start a subagent", HOOKS),
         ("trivy image app:latest", "takes a moving image tag"),
+        ("it&#39;s", ODD),
+        ("[a](my file.md)", ODD),
     ],
 )
 def test_the_outside_rules_catch_the_wording_they_are_for(line, what):
@@ -356,16 +379,30 @@ def test_the_outside_rules_catch_the_wording_they_are_for(line, what):
 @pytest.mark.parametrize(
     "line",
     [
-        "npx --no-install madge --circular src/",
-        "npm ci",
-        "curl -f https://staging.example.com/health || exit 1",
-        "npm audit",
-        "pip-audit -r requirements.txt",
+        "Run the full test suite: `[test command from the project rules]`",
+        "`git status --short`, then `gitleaks dir -v .`",
         "Use a specific version (not :latest)",
+        "API keys and credentials; permission settings",
+        "[a](guides/a.md)",
     ],
 )
-def test_the_outside_rules_allow_the_project_s_own_tools(line):
+def test_the_outside_rules_allow_plain_text_and_git(line):
     assert not [what for what, rx in bcp.OUTSIDE.items() if rx.search(line)]
+
+
+def test_the_plugin_wording_is_used_in_order_and_reports_a_stale_entry():
+    pairs = [("the a file", "one"), ("a file", "two"), ("gone", "three")]
+    assert bcp.in_plugin_words("the a file, a file", pairs) == "one, two"
+    assert bcp.unused_wording(["the a file, a file"], pairs) == ["gone"]
+    assert bcp.unused_wording(["the a file"], pairs[:2]) == ["a file"], "already replaced"
+
+
+def test_only_the_overall_plugin_has_its_own_wording():
+    """The kit and the topic plugins keep the names of the files and commands."""
+    kit = (ROOT / "agents" / "skills" / "coding" / "tdd-cycle.skill.md").read_text("utf-8")
+    assert "AGENTS.md" in kit
+    others = [p for p in SKILL_FILES if p.parts[-4] != bcp.CORE_PLUGIN]
+    assert any("AGENTS.md" in p.read_text(encoding="utf-8") for p in others)
 
 
 def test_preflight_and_start_do_not_ask_to_run_before_everything():
@@ -434,7 +471,7 @@ def test_check_core_reports_each_directory_rule():
         "reads a credential",
         "limit 262143",
         "inline-command line",
-        "outside.md: runs or installs a downloaded program",
+        "outside.md: names a package manager",
         "names other, which is not in the plugin",
         "not in CORE_GROUPS",
     ):

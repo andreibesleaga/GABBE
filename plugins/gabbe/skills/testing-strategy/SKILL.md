@@ -71,5 +71,5 @@ Tests verify determinism; **evals** score probabilistic quality — see `eval-dr
 - Mask production data before it enters test environments or hosted test services; ask the human before recommending a service that receives project data.
 - Where possible the tests for security-relevant code are written in a separate pass (another persona, prompt or model) from the code they test.
 - Tier the CI runs: fast tests on every commit, slow end-to-end tests on pull requests or nightly; state the expected run time.
-- Recommend tools the project already uses or that `AGENTS.md` lists; for a new tool check that it is maintained.
+- Recommend tools the project already uses or that the project rules list; for a new tool check that it is maintained.
 - Prefer confidence in critical paths to a coverage percentage.

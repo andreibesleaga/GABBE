@@ -80,7 +80,7 @@ Phase and gate: S02 (system threat model, human gate) and before any security-se
    - Save to: `docs/security/THREAT_MODEL.md` for the system (S02) and `docs/security/threat-models/[feature-name]-threat-model.md` for a feature
    - For software with an AI model or agent, add the surfaces from `prompt-injection-defense.skill.md` and `agent-tool-review.skill.md`
 
-6. **Record new security invariants** as EARS requirements in the spec or in the security section of `AGENTS.md` (only the human amends `CONSTITUTION.md`)
+6. **Record new security invariants** as EARS requirements in the spec or in the security section of the project rules (only the human amends the constitution)
    - Example: "WHEN a user accesses /api/users/{id}, THE SYSTEM SHALL verify the requesting user owns that resource"
 
 7. **Create tasks for mitigations**

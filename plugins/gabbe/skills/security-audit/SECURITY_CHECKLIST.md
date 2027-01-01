@@ -51,7 +51,7 @@ Run through each section. Mark items:
 - [ ] Sensitive data (PII, health data, financial) encrypted at rest
 - [ ] All connections use TLS 1.2+ (TLS 1.3 preferred); no HTTP for sensitive data
 - [ ] Secrets stored in environment variables or secrets manager (not in code or git)
-- [ ] `.env` files in `.gitignore`
+- [ ] Local environment files ignored by git
 - [ ] API keys, tokens, connection strings not in git history (run: `gitleaks detect`)
 - [ ] PII not logged (no email, name, phone, IP, SSN in log statements)
 - [ ] Payment card data not stored (use tokenization — e.g., Stripe token instead of PAN)
@@ -62,9 +62,7 @@ Run through each section. Mark items:
 
 ## 4. Dependency Security
 
-- [ ] `npm audit --audit-level=moderate` — zero critical or high CVEs
-- [ ] `composer audit` — zero critical or high CVEs (or documented false positives)
-- [ ] `pip-audit` / `snyk test` — clean (or documented exceptions)
+- [ ] Dependency audit of the project's package manager — zero critical or high CVEs (or documented false positives)
 - [ ] No end-of-life (EOL) dependencies (check: endoflife.date)
 - [ ] License compliance verified (no GPL in commercial product without review)
 - [ ] `gitleaks detect` — no secrets in git history
@@ -75,7 +73,7 @@ Run through each section. Mark items:
 
 - [ ] Docker image built from specific version (not `:latest`)
 - [ ] Container runs as non-root user
-- [ ] No secrets in Dockerfile or docker-compose.yml
+- [ ] No secrets in the image definition or the compose file
 - [ ] Build artifacts (node_modules, .git) excluded from image
 - [ ] `trivy image [image]` — zero critical or high CVEs
 - [ ] Minimal base image (Alpine preferred over full Debian)

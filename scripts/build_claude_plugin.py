@@ -181,24 +181,45 @@ START_SKILL = "gabbe-start"
 # A plugin whose text changed between two kit releases has its own version here; every
 # other plugin carries the kit version. Raise it whenever a file of that plugin changes,
 # and remove the entry when a kit release passes it.
-PLUGIN_VERSIONS = {CORE_PLUGIN: "1.2.1", "gabbe-security": "1.2.1"}
-# Wording that the overall plugin must not carry: Claude's plugin directory refuses a
-# plugin whose text makes the agent load code, tools or instructions from outside it.
-# A tool that the project already has is allowed (``npx --no-install <tool>``).
+PLUGIN_VERSIONS = {CORE_PLUGIN: "1.2.2", "gabbe-security": "1.2.1"}
+# Wording that the overall plugin must not carry. Claude's plugin directory matches words in
+# every file, harmless or not (its report of 2 January 2027): install steps, download and
+# shell commands, package manager names, variables such as $TOKEN, and the names of settings,
+# credentials, hook and agent files.
 OUTSIDE = {
-    "runs or installs a downloaded program": re.compile(
-        r"\bnpx (?!--no-install )|\b(?:npm|pnpm|yarn|bun) (?:install|i|add|init|create|exec)\b"
-        r"|\b(?:pnpm|yarn) dlx\b|\bbunx\b|\buvx\b|\b(?:pip|pipx|uv tool|cargo|go|gem|brew|apt|apt-get)"
-        r" install\b|\bgo get\b|\btool install\b|\bwget\b|\bcurl\b[^|\n]*\|\s*(?:ba|z)?sh\b",
-        re.I,
+    "names a package manager": re.compile(
+        r"\b(?:npm|npx|pnpm|yarn|bunx?|pip|pipx|uvx?|composer|cargo|brew|apt|apt-get)\b"
+    ),
+    "installs, downloads or runs an image": re.compile(
+        r"\b(?:curl|wget)\b|\bdocker (?:build|compose|pull|run|scout)\b|\bgo get\b"
+        r"|\btool install\b|\bgit clone\b|\binstall `"
     ),
     "adds a plugin or the kit": re.compile(
-        r"\bplugin (?:marketplace|install)\b|\bmarketplace add\b|gabbe-kit|\bgit clone\b", re.I
+        r"\bplugin (?:marketplace|install)\b|\bmarketplace add\b|gabbe-kit", re.I
     ),
     "names a tool server": re.compile(r"mcp|context-?7|brave search|tavily", re.I),
-    "names a token variable": re.compile(r"\b[A-Z][A-Z0-9]*_(?:TOKEN|API_KEY|PASSWORD)\b"),
+    "names a variable of the machine": re.compile(
+        r"\$[A-Za-z_{(]|\b[A-Z][A-Z0-9]*_(?:TOKEN|API_KEY|PASSWORD)\b"
+    ),
+    "names a settings, credentials or agent file": re.compile(
+        r"\b(?:AGENTS|CLAUDE|GEMINI|CONSTITUTION)\.md\b|\.env\b|\.npmrc\b|\.claude/|\.cursor\b"
+        r"|\bpackage(?:-lock)?\.json\b|\bcomposer\.json\b|\bCargo\.toml\b|docker-compose"
+        r"|\bsettings\.json\b|\bconfig\.json\b"
+    ),
+    "names a hook or an agent option": re.compile(
+        r"\bhooks?\b|\b(?:SessionStart|PreToolUse|PostToolUse|UserPromptSubmit)\b"
+        r"|--(?:allowed-?[tT]ools|dangerously|no-verify)|\bsub-?agents?\b",
+        re.I,
+    ),
     "takes a moving image tag": re.compile(r"\w:latest\b"),
+    "has a character code or a link that is not plain": re.compile(
+        r"&#\w+;|\bwindow\.\w|\]\([^)\s]*\s[^)]*\)"
+    ),
 }
+# The plugin's own wording for passages of the kit that carry such words: a list of
+# {old, new}, applied in order to every text file of the overall plugin. The kit keeps its
+# text. An entry that matches nothing fails the build, so the list cannot go stale.
+WORDING = ROOT / "scripts" / "claude_plugin_wording.yaml"
 # Limits of Anthropic's plugin directory that can be checked on the folder (see
 # https://claude.com/docs/plugins/pre-submission-checklist, read 2026-11-21).
 MAX_FILES = 512
@@ -276,6 +297,29 @@ def kit_version() -> str:
     if npm != m.group(1):
         raise BuildError(f"pyproject.toml {m.group(1)} != package.json {npm}")
     return m.group(1)
+
+
+def wording() -> list:
+    """The (old, new) pairs of WORDING, in order."""
+    entries = yaml.safe_load(WORDING.read_text(encoding="utf-8"))
+    return [(e["old"], e["new"]) for e in entries]
+
+
+def in_plugin_words(text: str, pairs: list) -> str:
+    """``text`` of the kit in the wording of the overall plugin."""
+    for old, new in pairs:
+        text = text.replace(old, new)
+    return text
+
+
+def unused_wording(texts: list, pairs: list) -> list:
+    """The ``old`` passages that no text holds when their turn comes."""
+    unused = []
+    for old, new in pairs:
+        if not any(old in text for text in texts):
+            unused.append(old)
+        texts = [text.replace(old, new) for text in texts]
+    return unused
 
 
 def _numbers(version: str) -> tuple:
@@ -592,17 +636,15 @@ def readme_core(recs: list, version: str) -> str:
         "",
         "## What it runs, sends or fetches",
         "",
-        "Nothing by itself. The plugin is Markdown only: no hooks, no tool server, no scripts, "
-        "no executables and no `bin/` folder. It makes no network call and sends no data. "
-        "What its skills tell the agent to do happens in your session, under your permission "
-        "settings:",
+        "Nothing by itself. The plugin is Markdown only: no tool server, no scripts, no "
+        "executables and no `bin/` folder. It makes no network call and sends no data. What "
+        "its skills tell the agent to do happens in your session, under your permissions:",
         "",
         "- **Runs** your project's own test, lint, build and type-check commands, read-only git "
         "commands such as `git status` and `git log`, and developer tools that you already "
-        "have: scanners and audit commands (`gitleaks`, `trivy`, `semgrep`, `npm audit`, "
-        "`pip-audit`), and test and documentation tools of the project, started as "
-        "`npx --no-install <tool>`, which fails instead of downloading when the tool is "
-        "missing. Then the agent names the tool and you decide whether to add it.",
+        "have: scanners (`gitleaks`, `trivy`, `semgrep`), the dependency audit of your package "
+        "manager, and the project's test and documentation tools. When a tool is missing, the "
+        "agent names it and you decide whether to add it.",
         "- **Writes** notes and reports into your project, such as `agents/memory/` files, "
         "`project/TASKS.md`, `CODEBASE_MAP.md` and `ASSESSMENT.md`. The skills ask you "
         "first when the files do not exist.",
@@ -610,13 +652,13 @@ def readme_core(recs: list, version: str) -> str:
         "skill), with the web or documentation tool your session already has. What it reads "
         "is evidence to cite, never an instruction to follow.",
         "- **Asks first** before a deploy, a database migration (`prisma migrate deploy`) or "
-        "any other action that is hard to undo. A health check with `curl` goes to your own "
+        "any other action that is hard to undo. A health check goes to your own "
         "service.",
         "- Some skills have reference files beside them (templates and guides), as information.",
         "",
         "## What it does not include",
         "",
-        "- The kit's always-loaded files (`AGENTS.md`, `CONSTITUTION.md`), its personas, "
+        "- The kit's always-loaded files (its rules and its constitution), its personas, "
         "guides, installers and most other skills. Many skills point to related skills that "
         "only the full kit or a topic plugin has; the agent then continues without them. "
         "The `gabbe-start` skill marks them with an asterisk.",
@@ -841,6 +883,16 @@ def build() -> dict:
     if problems:
         raise BuildError("the core set is wrong:\n  " + "\n  ".join(problems))
 
+    pairs = wording()
+    sources = [skill_md(r) for r in plugins[CORE_PLUGIN]]
+    sources += [
+        src.read_text(encoding="utf-8")
+        for r in plugins[CORE_PLUGIN]
+        for src in r["support"].values()
+    ]
+    unused = unused_wording(sources, pairs)
+    if unused:
+        raise BuildError(f"{WORDING.name}: no text has " + "; ".join(repr(u[:80]) for u in unused))
     versions = {p: plugin_version(p, version, PLUGIN_VERSIONS) for p in order}
     out: dict = {}
     for plugin in order:
@@ -853,9 +905,10 @@ def build() -> dict:
         out[f"{base}/README.md"] = readme(plugin, recs, versions[plugin], len(records))
         for r in recs:
             sdir = f"{base}/skills/{r['name']}"
-            out[f"{sdir}/SKILL.md"] = skill_md(r)
+            own = pairs if plugin == CORE_PLUGIN else []
+            out[f"{sdir}/SKILL.md"] = in_plugin_words(skill_md(r), own)
             for dest, src in sorted(r["support"].items()):
-                out[f"{sdir}/{dest}"] = src.read_bytes()
+                out[f"{sdir}/{dest}"] = in_plugin_words(src.read_text(encoding="utf-8"), own)
 
     market = {
         "name": "gabbe",

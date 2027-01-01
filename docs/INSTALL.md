@@ -168,10 +168,12 @@ Claude Code updates an installed plugin when that number rises. Anthropic's dire
 follows the branch `plugin-directory`, not `main`, so it sees a new version only when that
 branch moves.
 
-**What the text of `gabbe` may not say.** The plugin never tells the agent to download or
-install a program, a plugin or the kit, names no tool server and no token variable. It uses
-the tools your project already has (`npx --no-install <tool>` fails instead of downloading).
-The build refuses other wording (`OUTSIDE` in the same script).
+**What the text of `gabbe` may not say.** Anthropic's directory matches words in every file:
+package manager commands, downloads, variables such as `$TOKEN`, and the names of settings,
+hook and agent files such as `AGENTS.md`. The kit needs these words; the plugin says the same
+without them. The differences are in `scripts/claude_plugin_wording.yaml`, and the build
+refuses a word that is left (`OUTSIDE` in the same script) or an entry that no longer matches
+a skill.
 
 **Why a curated set.** Claude Code lists every installed skill's name and description in
 context so that Claude knows what exists. The budget is 1% of the model's context window.

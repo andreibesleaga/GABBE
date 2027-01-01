@@ -201,14 +201,14 @@ Implementation Loop (repeats until all tasks DONE):
 
   3. **Delegation (A2A Check)**:
      - Is this task for an external agent? (e.g., "Ask Security Swarm")
-     - YES -> Invoke `agent-interop.skill` -> Delegate -> Wait -> generic result
+     - YES -> Propose the hand-over to the human (`agent-interop.skill`)
      - NO  -> Assign to internal `eng-*` persona
 
   4. **Execution (Parallel/Batch)**:
      - For each task in current batch (concurrently if model supports):
 
        assigned eng-* persona executes RARV Cycle:
-       REASON:  Load task context + AGENTS.md + CONTINUITY.md + RAG Context
+       REASON:  Load task context + the project rules + CONTINUITY.md + RAG Context
                 Write mini-plan before touching files
 
        ACT:     Write failing test (TDD Red — MANDATORY)

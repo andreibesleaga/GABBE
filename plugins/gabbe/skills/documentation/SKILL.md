@@ -44,23 +44,7 @@ Generate accurate, useful documentation for public APIs, modules, and the projec
    async function createUser(dto: CreateUserDto): Promise<UserDto>
    ```
 
-   **PHP (PHPDoc):**
-   ```php
-   /**
-    * Creates a new user account and sends a verification email.
-    *
-    * @param CreateUserData $data User creation data
-    * @return UserResource The created user resource
-    * @throws EmailAlreadyExistsException If email is already registered
-    *
-    * @example
-    * $user = $this->createUser->handle(new CreateUserData(
-    *     email: 'alice@example.com',
-    *     name: 'Alice',
-    * ));
-    */
-   public function handle(CreateUserData $data): UserResource
-   ```
+   **PHP (PHPDoc):** the same parts as tags: `@param`, `@return`, `@throws`, `@example`.
 
    **Python (Google Style / Sphinx):**
    ```python
@@ -91,37 +75,20 @@ Generate accurate, useful documentation for public APIs, modules, and the projec
 4. **Update the project's README.md**
    - README sections to check:
      - **Getting Started**: install + first run commands
-     - **Available commands**: from AGENTS.md Section 2 (keep in sync)
+     - **Available commands**: from the project rules Section 2 (keep in sync)
      - **Architecture overview**: high-level description + link to C4 diagrams
      - **Contributing**: how to run tests, branch naming, PR process
      - **Environment variables**: list all required env vars with descriptions
    - README must reflect the CURRENT state of the project, not aspirations
 
 5. **Generate API documentation**
-   If an OpenAPI spec exists at `docs/api/openapi.yaml`, use the tool the project already has (`--no-install`
-   fails instead of downloading one; then name the tool and let the human add it):
-   ```bash
-   # Scalar: live preview
-   npx --no-install scalar document serve docs/api/openapi.yaml
-
-   # Redocly (alternative): one HTML file
-   npx --no-install redocly build-docs docs/api/openapi.yaml
-   ```
+   If an OpenAPI spec exists at `docs/api/openapi.yaml`, use the tool the project already has:
+   Scalar (`scalar document serve`, a live preview) or Redocly (`redocly build-docs`, one HTML file). If it has
+   none, name one and let the human add it.
 
 6. **Generate module documentation** (if tooling configured)
-   ```bash
-   # TypeDoc for TypeScript
-   npx --no-install typedoc src/ --out docs/typedoc/
-
-   # JSDoc for JavaScript
-   npx --no-install jsdoc src/ -r -d docs/jsdoc/
-
-   # Laravel Scribe for PHP APIs
-   php artisan scribe:generate
-
-   # MkDocs (Python)
-   uv run mkdocs build
-   ```
+   Run the documentation script or tool of the project: TypeDoc for TypeScript, JSDoc for JavaScript, Scribe for
+   Laravel APIs, MkDocs for Python. Write the output where the project keeps it.
 
 7. **Check for outdated documentation**
    - Scan for function signatures in docs that don't match current code

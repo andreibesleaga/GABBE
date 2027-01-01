@@ -63,7 +63,7 @@ Persona that owns this work: `personas/eng-maintainer.md`.
 - Steps: run `incremental-feature.skill`. It finds the seam, pins the surroundings, picks a flag or branch by abstraction if that lowers the risk, and then follows S01 to S08 at the size of the change. It continues to S09 and S10 when the feature ships.
 - Exit: the feature's gates pass (G1 to G9; G7 and G8 recorded `N/A` with a reason when the project has no layers or no user interface); characterisation tests pass unchanged; the human approved the gates that apply.
 - Artefacts: `project/EARS_REQUIREMENTS.md`, `PLAN.md`, tests, code, rollback note.
-- Coverage: 99% for the new and changed lines; the project floor `coverage_min` in `AGENTS.md` is not lowered without the human.
+- Coverage: 99% for the new and changed lines; the project floor `coverage_min` in the project rules is not lowered without the human.
 
 ## When something is missing
 

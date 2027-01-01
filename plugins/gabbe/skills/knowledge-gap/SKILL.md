@@ -16,7 +16,7 @@ Force agents to acknowledge uncertainty and research before acting. Eliminates h
 ## The Research Gate
 
 The Research Gate is a mandatory checkpoint before using any:
-- Library or package NOT currently in `package.json` / `composer.json`
+- Library or package NOT currently in the project's manifest
 - API method or function NOT confirmed in official documentation
 - Security mechanism, cryptographic algorithm, or hash function
 - Regulatory requirement (GDPR article, OWASP rule, HIPAA safeguard)
@@ -87,7 +87,7 @@ The Research Gate is a mandatory checkpoint before using any:
 ## Anti-Patterns This Prevents
 
 ```
-# Hallucinated npm packages:
+# Hallucinated packages:
 import { magicHelper } from 'imaginary-package'; // PREVENTED
 
 # Deprecated React lifecycle methods:

@@ -96,6 +96,9 @@ python3 scripts/init.py
 python3 scripts/build_claude_plugin.py
 ```
 
+   The `gabbe` plugin does not use every word of the kit (see `docs/INSTALL.md`). When the build names
+   a word or a stale entry, change `scripts/claude_plugin_wording.yaml`, not the skill.
+
 ---
 
 ## Adding a Custom Template

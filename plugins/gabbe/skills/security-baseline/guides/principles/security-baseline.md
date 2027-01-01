@@ -2,7 +2,7 @@
 <!-- One-page path from S01 to S13, a standards map checked on 2026-11-21, and what the project must set up outside the model. Skill: skills/security/security-baseline.skill.md -->
 
 > Applies to the software you build, not to the kit itself. Rules every agent follows are in
-> `CONSTITUTION.md` Article 0 and `guides/principles/skill-guardrails.md`. This guide does not repeat them.
+> Article 0 of the GABBE Constitution and `guides/principles/skill-guardrails.md`. This guide does not repeat them.
 
 ## 1. The path on one page
 1. At S01 pick the tier (1, 2 or 3) from the requirements. The human confirms it. It is written in
@@ -61,7 +61,7 @@ controls exist only if you set them up. The baseline lists them so the S07 revie
 | Signed releases and provenance | users can verify who built an artifact | release workflow; SLSA, signing tool of your registry |
 | Dependency update service | advisories become pull requests | Git host or a bot, with `dependency-upgrade` rules |
 | Backups and restore test | a way back | infrastructure; `backup-recovery` |
-| Agent permissions, hooks, sandbox | what an agent can run | the agent tool's settings; `agent-sandboxing` |
+| Agent permissions, sandbox | what an agent can run | the configuration of the agent tool; `agent-sandboxing` |
 
 ## 4. Rules for tools named in the skills
 - Tools run in the user's project, never inside the kit. Install only after the human says yes.
@@ -92,10 +92,6 @@ controls exist only if you set them up. The baseline lists them so the S07 revie
 - GitHub Actions security hardening — https://docs.github.com/en/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions (checked 2026-11-21)
 - GitHub push protection — https://docs.github.com/en/code-security/secret-scanning/introduction/about-push-protection (checked 2026-11-21)
 - Tool: gitleaks — https://github.com/gitleaks/gitleaks (checked 2026-11-21)
-- Tool: pip-audit — https://github.com/pypa/pip-audit (checked 2026-11-21)
-- Tool: uv audit — https://docs.astral.sh/uv/reference/cli/ (checked 2026-11-21)
-- Tool: npm audit — https://docs.npmjs.com/cli/v10/commands/npm-audit (checked 2026-11-21)
-- Tool: composer audit — https://getcomposer.org/doc/03-cli.md#audit (checked 2026-11-21)
 - Tool: osv-scanner — https://google.github.io/osv-scanner/usage/ (checked 2026-11-21)
 - Tool: trivy — https://trivy.dev/latest/docs/ (checked 2026-11-21)
 - Tool: syft — https://github.com/anchore/syft (checked 2026-11-21)
@@ -103,5 +99,5 @@ controls exist only if you set them up. The baseline lists them so the S07 revie
 - Tool: semgrep — https://docs.semgrep.dev/getting-started/cli (checked 2026-11-21)
 
 Not verified today and left out of the table: the exact NIST SSDF practice names, PCI DSS 4.0.1 requirement
-text, AICPA SOC 2 criteria ids, cosign command flags, `cargo audit`, bandit, ESLint security plugin, Enlightn.
+text, AICPA SOC 2 criteria ids, cosign command flags, bandit, ESLint security plugin, Enlightn.
 Check them before relying on them.

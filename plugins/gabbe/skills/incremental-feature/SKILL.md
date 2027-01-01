@@ -22,7 +22,7 @@ Deliver one feature in an existing codebase without breaking what already works.
    - Behaviour visible to users and risky: put it behind a flag (`feature-flag-management.skill`), default off.
    - Replacing a used implementation: branch by abstraction as in `safe-refactoring.skill`.
    - Small, additive, internal: no flag needed; say why in `PLAN.md`.
-6. **Implement test-first.** For each requirement run `tdd-cycle.skill`: failing test, minimal code, refactor. Coverage of new and changed lines must meet `coverage_min` in `AGENTS.md` (the new-code rule is 99%).
+6. **Implement test-first.** For each requirement run `tdd-cycle.skill`: failing test, minimal code, refactor. Coverage of new and changed lines must meet `coverage_min` in the project rules (the new-code rule is 99%).
 7. **Run the gates.** Full suite, lint, types, complexity, dependency check. Characterisation tests pass unchanged; if one fails, the feature changed old behaviour: stop and ask the human.
 8. **Review and security.** Security review (S07) and human review (S08) at the size of the change; list changed files and the tests that cover them.
 9. **Ship only when asked.** Staging (S09) and production (S10) follow the normal gates. Production: the human says "deploy now" in that request. Prepare the exact commands and the rollback, and hand them over.

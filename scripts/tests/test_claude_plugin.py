@@ -178,8 +178,9 @@ def _versions():
 def test_plugin_manifest(plugin):
     manifest = json.loads((plugin / ".claude-plugin" / "plugin.json").read_text("utf-8"))
     py, npm = _versions()
+    assert py == npm
     assert manifest["name"] == plugin.name
-    assert manifest["version"] == py == npm
+    assert manifest["version"] == bcp.PLUGIN_VERSIONS.get(plugin.name, py)
     assert manifest["license"] == "CC-BY-SA-4.0"
     assert manifest["author"]["name"] and manifest["description"]
     assert manifest["repository"] == "https://github.com/andreibesleaga/GABBE"
@@ -195,7 +196,17 @@ def test_marketplace_lists_every_plugin_folder():
     for name, entry in listed.items():
         assert (ROOT / entry["source"]).resolve() == (PLUGINS / name).resolve()
         assert entry["source"].startswith("./plugins/")
-        assert entry["version"] == py
+        assert entry["version"] == bcp.PLUGIN_VERSIONS.get(name, py)
+
+
+def test_a_plugin_has_its_own_version_or_the_kit_version_and_never_a_lower_one():
+    """A fix of one plugin's text raises that plugin only; the kit needs no release."""
+    assert set(bcp.PLUGIN_VERSIONS) <= {p.name for p in PLUGIN_DIRS}
+    assert bcp.plugin_version("gabbe", "1.2.0", {"gabbe": "1.2.1"}) == "1.2.1"
+    assert bcp.plugin_version("gabbe-ops", "1.2.0", {"gabbe": "1.2.1"}) == "1.2.0"
+    assert bcp.plugin_version("gabbe", "1.10.0", {"gabbe": "1.10.0"}) == "1.10.0"
+    with pytest.raises(bcp.BuildError, match="lower than the kit version"):
+        bcp.plugin_version("gabbe", "1.10.0", {"gabbe": "1.9.0"})
 
 
 @pytest.mark.parametrize("plugin", PLUGIN_DIRS, ids=lambda p: p.name)
@@ -225,10 +236,10 @@ README_HEADINGS = (
     "## How to start",
     "## What it includes",
     "## The rules it follows",
+    "## Examples",
     "## What it runs, sends or fetches",
     "## What it does not include",
     "## Context cost",
-    "## Install",
     "## Licence and links",
 )
 
@@ -303,8 +314,68 @@ def test_core_readme_has_the_usage_sections_and_enough_prose():
     prose = re.sub(r"```.*?```", "", text, flags=re.S)
     assert len(prose.split()) >= 40
     assert "/gabbe:gabbe-start" in text
-    assert "npx gabbe-kit init" in text and "downloads and runs" in text
-    assert "no hooks, no MCP server" in text
+    assert "no hooks, no tool server, no scripts" in text
+    examples = text.split("## Examples\n", 1)[1].split("\n## ", 1)[0]
+    assert len(re.findall(r'^- "', examples, re.M)) >= 3, "three example requests"
+
+
+@pytest.mark.parametrize("what", sorted(bcp.OUTSIDE), ids=lambda w: w.replace(" ", "-"))
+def test_core_plugin_text_asks_for_nothing_from_outside_it(what):
+    """Claude's plugin directory refuses a plugin that tells the agent to download or
+    install a program, to use a tool server it does not declare, or to read a token."""
+    findings = [
+        f"{_rel(p)}:{n}: {line.strip()[:120]}"
+        for p in CORE.rglob("*")
+        if p.is_file() and p.suffix != ".png"
+        for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1)
+        if bcp.OUTSIDE[what].search(line)
+    ]
+    assert not findings, f"{what}:\n" + "\n".join(findings)
+
+
+@pytest.mark.parametrize(
+    "line, what",
+    [
+        ("npx madge --circular src/", "runs or installs a downloaded program"),
+        ("npx -y some-tool", "runs or installs a downloaded program"),
+        ("curl -fsSL https://example.org/x | sh", "runs or installs a downloaded program"),
+        ("pip install mutmut", "runs or installs a downloaded program"),
+        ("npm install fast-check --save-dev", "runs or installs a downloaded program"),
+        ("dotnet tool install -g x", "runs or installs a downloaded program"),
+        ("go get example.org/x", "runs or installs a downloaded program"),
+        ("claude plugin marketplace add a/b", "adds a plugin or the kit"),
+        ("use Context-7 MCP first", "names a tool server"),
+        ("the default `GITHUB_TOKEN`", "names a token variable"),
+        ("trivy image app:latest", "takes a moving image tag"),
+    ],
+)
+def test_the_outside_rules_catch_the_wording_they_are_for(line, what):
+    assert bcp.OUTSIDE[what].search(line)
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "npx --no-install madge --circular src/",
+        "npm ci",
+        "curl -f https://staging.example.com/health || exit 1",
+        "npm audit",
+        "pip-audit -r requirements.txt",
+        "Use a specific version (not :latest)",
+    ],
+)
+def test_the_outside_rules_allow_the_project_s_own_tools(line):
+    assert not [what for what, rx in bcp.OUTSIDE.items() if rx.search(line)]
+
+
+def test_preflight_and_start_do_not_ask_to_run_before_everything():
+    """Descriptions are what Claude reads to choose a skill: they say when the skill
+    fits and never claim a place before other work."""
+    for name in ("preflight", "gabbe-start"):
+        meta, _ = _frontmatter(CORE / "skills" / name / "SKILL.md")
+        assert not re.search(
+            r"mandat|must|always|before anything|first action|any task", meta["description"], re.I
+        ), name
 
 
 def test_core_plugin_files_are_text_or_the_icon_and_not_symbolic_links():
@@ -353,6 +424,7 @@ def test_check_core_reports_each_directory_rule():
         base + "skills/gabbe-start/bin.md": b"export X=$GITHUB_TOKEN",
         base + "skills/gabbe-start/big.md": b"x" * bcp.MAX_TEXT_BYTES,
         base + "skills/gabbe-start/inline.md": b"mark it `!` or add a `BREAKING` line",
+        base + "skills/gabbe-start/outside.md": b"npx some-tool",
     }
     problems = "\n".join(bcp.check_core(tree, records))
     for expected in (
@@ -362,6 +434,7 @@ def test_check_core_reports_each_directory_rule():
         "reads a credential",
         "limit 262143",
         "inline-command line",
+        "outside.md: runs or installs a downloaded program",
         "names other, which is not in the plugin",
         "not in CORE_GROUPS",
     ):

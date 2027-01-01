@@ -63,14 +63,16 @@ confidence; it does not enumerate it and does not prove correctness.
 ## Libraries by language
 The steps above use Hypothesis syntax; other ecosystems have equivalent libraries (checked 2026-11-21 on each project's page). Same plan, same limits.
 
-| Language | Library | Install |
+| Language | Library | Package |
 |---|---|---|
-| Python | Hypothesis | `pip install hypothesis` |
-| JavaScript/TypeScript | fast-check | `npm install fast-check --save-dev` |
-| Java/Kotlin | jqwik (`@Property`, `@ForAll`) | dependency from jqwik.net user guide |
+| Python | Hypothesis | `hypothesis` |
+| JavaScript/TypeScript | fast-check | `fast-check` (development dependency) |
+| Java/Kotlin | jqwik (`@Property`, `@ForAll`) | see the jqwik.net user guide |
 | Rust | proptest | `proptest` under `[dev-dependencies]` in `Cargo.toml` |
-| Go | rapid | `go get pgregory.net/rapid` |
+| Go | rapid | `pgregory.net/rapid` |
 | C#/F#/VB | FsCheck | NuGet package `FsCheck` (plus `FsCheck.Xunit` or `FsCheck.Nunit`) |
+
+A library the project does not have is a new dependency: name it and let the human add it.
 
 Choosing how strongly to verify a component: `assurance-ladder.skill.md`. Mutation score for these tests: `mutation-testing.skill.md`.
 

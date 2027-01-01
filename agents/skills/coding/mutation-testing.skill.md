@@ -14,13 +14,15 @@ A mutation tool makes small faults ("mutants") in the code and re-runs the tests
 ## Steps
 1. Pick the tool for the ecosystem (commands checked 2026-11-21 on each tool's own site):
 
-| Ecosystem | Tool | Install | Run |
-|---|---|---|---|
-| Python | mutmut | `pip install mutmut` | `mutmut run`, then `mutmut browse` |
-| JavaScript/TypeScript | StrykerJS | `npm init stryker@10.1.1` | `npx stryker run` |
-| Java | PIT | plugin in `pom.xml` | `mvn test-compile org.pitest:pitest-maven:mutationCoverage` |
-| C# | Stryker.NET | `dotnet tool install -g dotnet-stryker` | `dotnet stryker` in the test project |
-| Rust | cargo-mutants | `cargo install --locked cargo-mutants` | `cargo mutants` |
+| Ecosystem | Tool | Run |
+|---|---|---|
+| Python | mutmut | `mutmut run`, then `mutmut browse` |
+| JavaScript/TypeScript | StrykerJS | `npx --no-install stryker run` |
+| Java | PIT (plugin in `pom.xml`) | `mvn test-compile org.pitest:pitest-maven:mutationCoverage` |
+| C# | Stryker.NET | `dotnet stryker` in the test project |
+| Rust | cargo-mutants | `cargo mutants` |
+
+   The tool is missing from the project? Name it and stop: it is a new dependency, and the human adds it from the tool's own documentation.
 
    No tool is listed for another language: say so in the report and use level 1 without a floor. Done when the tool runs once on the project.
 2. Scope to changed code, not the whole repository.

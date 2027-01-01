@@ -18,7 +18,7 @@ Produce a map that a new developer can read in ten minutes and check against the
 4. **Trace the data flow.** Pick the two or three main user or system journeys. For each, list the call path from entry point to storage or external call, with file and line. Mark every external system (database, queue, HTTP API, file system) found.
 5. **Find hot spots from history.** Run:
    `git log --since="12 months ago" --name-only --pretty=format: | sort | uniq -c | sort -rn | head -20` (change count per file).
-   Combine with size or complexity (`radon cc -s`, `npx complexity-report`, or line count if no tool). A file in both lists is a hot spot. Add `git shortlog -sn -- <path>` per hot spot to see how many people touch it. History is shallow or squashed? Say so.
+   Combine with size or complexity (`radon cc -s` or another complexity tool the project has, or line count if none). A file in both lists is a hot spot. Add `git shortlog -sn -- <path>` per hot spot to see how many people touch it. History is shallow or squashed? Say so.
 6. **List dead-code candidates.** Use the language's own tools if present (`vulture`, `knip`, `ts-prune`, `deadcode`) or search for symbols with no callers. Mark each "candidate": reflection, plug-ins and external callers can hide uses. Never delete here.
 7. **Find the tests.** Where they live, how they run, which modules have none (`git ls-files | grep -i test`). Do not judge quality yet; `characterization-tests.skill` does that.
 8. **Write the unknowns list.** Every thing you could not explain: file, question, who might know (use `git log --format=%an -- <path> | sort | uniq -c | sort -rn | head -3`). Unknown owner is a valid entry.

@@ -162,6 +162,8 @@ A release is cut from `main` by pushing a version tag; the workflows publish.
    and review the diff.
 4. Run `python3 scripts/build_claude_plugin.py` (it writes the version into
    `.claude-plugin/marketplace.json`), then `bash scripts/verify_all.sh` on the final tree.
+   A plugin listed in `PLUGIN_VERSIONS` of that script keeps its own version: remove the entry when
+   the kit's new version is higher, else raise it if the plugin's files changed.
 5. Merge to `main`, then tag the merge commit and push the tag:
 
    ```bash

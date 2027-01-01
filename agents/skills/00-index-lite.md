@@ -142,7 +142,7 @@ gabbe-start — Entry point to GABBE. Gives the operating rules, how to choose t
 integrity-check — Rates eight dimensions (requirements, architecture, implementation, tests… — high
 knowledge-connect — Connects the agent to documentation, project files and vector stores and sets… — medium
 knowledge-gap — Stops the agent before it uses an API, library, security mechanism or legal… — low
-preflight — Mandated first action — auto-check, load the lite skill index + memory + cost… — medium
+preflight — Checks the state of a GABBE project, reads the skill index, the memory headers… — medium
 research — Finds answers in official docs, RFCs and standards, cross-checks two sources… — medium
 retrospective — Runs a blameless retrospective that turns a timeline into a few owned, dated… — medium
 sdlc-checkpoint — Verifies the gate criteria of an SDLC phase, writes the S<NN>_<name>.md… — low

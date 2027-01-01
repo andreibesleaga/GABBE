@@ -21,7 +21,7 @@ Verify the ENTIRE project is consistent and correct from requirements to deliver
 
 ### Dimension 2 — Architecture Integrity
 - Run agentic-linter.skill: zero architecture boundary violations
-- Run `npx madge@8.0.0 --circular src/` or `vendor/bin/deptrac`: zero circular dependencies
+- Run `npx --no-install madge --circular src/` or `vendor/bin/deptrac`: zero circular dependencies
 - Check: all architectural decisions have ADRs in `docs/architecture/decisions/`
 - Result: GREEN / YELLOW / RED
 

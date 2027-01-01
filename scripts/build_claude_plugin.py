@@ -178,6 +178,27 @@ CORE_GROUPS = {
     "Research": ["research", "knowledge-gap"],
 }
 START_SKILL = "gabbe-start"
+# A plugin whose text changed between two kit releases has its own version here; every
+# other plugin carries the kit version. Raise it whenever a file of that plugin changes,
+# and remove the entry when a kit release passes it.
+PLUGIN_VERSIONS = {CORE_PLUGIN: "1.2.1", "gabbe-security": "1.2.1"}
+# Wording that the overall plugin must not carry: Claude's plugin directory refuses a
+# plugin whose text makes the agent load code, tools or instructions from outside it.
+# A tool that the project already has is allowed (``npx --no-install <tool>``).
+OUTSIDE = {
+    "runs or installs a downloaded program": re.compile(
+        r"\bnpx (?!--no-install )|\b(?:npm|pnpm|yarn|bun) (?:install|i|add|init|create|exec)\b"
+        r"|\b(?:pnpm|yarn) dlx\b|\bbunx\b|\buvx\b|\b(?:pip|pipx|uv tool|cargo|go|gem|brew|apt|apt-get)"
+        r" install\b|\bgo get\b|\btool install\b|\bwget\b|\bcurl\b[^|\n]*\|\s*(?:ba|z)?sh\b",
+        re.I,
+    ),
+    "adds a plugin or the kit": re.compile(
+        r"\bplugin (?:marketplace|install)\b|\bmarketplace add\b|gabbe-kit|\bgit clone\b", re.I
+    ),
+    "names a tool server": re.compile(r"mcp|context-?7|brave search|tavily", re.I),
+    "names a token variable": re.compile(r"\b[A-Z][A-Z0-9]*_(?:TOKEN|API_KEY|PASSWORD)\b"),
+    "takes a moving image tag": re.compile(r"\w:latest\b"),
+}
 # Limits of Anthropic's plugin directory that can be checked on the folder (see
 # https://claude.com/docs/plugins/pre-submission-checklist, read 2026-11-21).
 MAX_FILES = 512
@@ -255,6 +276,19 @@ def kit_version() -> str:
     if npm != m.group(1):
         raise BuildError(f"pyproject.toml {m.group(1)} != package.json {npm}")
     return m.group(1)
+
+
+def _numbers(version: str) -> tuple:
+    return tuple(int(n) for n in version.split("."))
+
+
+def plugin_version(plugin: str, kit: str, own: dict) -> str:
+    """The plugin's own version when it has one, else the kit version. Claude Code updates
+    an installed plugin only when its version rises, so a lower one fails the build."""
+    version = own.get(plugin, kit)
+    if _numbers(version) < _numbers(kit):
+        raise BuildError(f"{plugin} {version} is lower than the kit version {kit}")
+    return version
 
 
 def split_frontmatter(text: str, where: str):
@@ -520,6 +554,16 @@ def readme_core(recs: list, version: str) -> str:
         "verification for what you build. Every skill is invoked as `/gabbe:<name>`, for "
         "example `/gabbe:tdd-cycle`.",
         "",
+        "## Examples",
+        "",
+        '- "Use gabbe-start: I have an existing Python service without tests. Where do I '
+        'begin?"',
+        '- "Write the specification for a password-reset feature with testable acceptance '
+        'criteria, and ask me what is unclear first."',
+        '- "Fix the rounding error in the invoice total test-first, and show me the failing '
+        'test before the change."',
+        '- "Review this branch before I open the pull request: errors, gaps and security."',
+        "",
         "## What it includes",
         "",
     ]
@@ -548,30 +592,27 @@ def readme_core(recs: list, version: str) -> str:
         "",
         "## What it runs, sends or fetches",
         "",
-        "Nothing by itself. The plugin is Markdown only: no hooks, no MCP server, no "
-        "scripts, no executables and no `bin/` folder. It makes no network call and sends no "
-        "data. What its skills tell the agent to do happens in your session, under your "
-        "permission settings:",
+        "Nothing by itself. The plugin is Markdown only: no hooks, no tool server, no scripts, "
+        "no executables and no `bin/` folder. It makes no network call and sends no data. "
+        "What its skills tell the agent to do happens in your session, under your permission "
+        "settings:",
         "",
-        "- Run your project's own test, lint, build and type-check commands, and read-only "
-        "git commands such as `git status` and `git log`.",
-        "- Write notes and reports into your project, such as `agents/memory/` files, "
+        "- **Runs** your project's own test, lint, build and type-check commands, read-only git "
+        "commands such as `git status` and `git log`, and developer tools that you already "
+        "have: scanners and audit commands (`gitleaks`, `trivy`, `semgrep`, `npm audit`, "
+        "`pip-audit`), and test and documentation tools of the project, started as "
+        "`npx --no-install <tool>`, which fails instead of downloading when the tool is "
+        "missing. Then the agent names the tool and you decide whether to add it.",
+        "- **Writes** notes and reports into your project, such as `agents/memory/` files, "
         "`project/TASKS.md`, `CODEBASE_MAP.md` and `ASSESSMENT.md`. The skills ask you "
         "first when the files do not exist.",
-        "- Developer tools named as examples, for you or the agent to run in your own "
-        "project: scanners and audit commands (`gitleaks`, `trivy`, `semgrep`, "
-        "`npm audit`, `pip-audit`), test and docs tools (`pip install hypothesis`, "
-        "`npm install fast-check --save-dev`, `pip install mutmut`, `npx stryker run`, "
-        "`npx madge`, `npx typedoc`, `npx jsdoc`, `npx @redocly/cli`, `npx @scalar/cli`), "
-        "`npx prisma migrate deploy`, and `curl` against your own service for a health "
-        "check. The plugin runs none of them and ships no package or launcher. Whether "
-        "the agent runs one is decided in your session, by your permission settings.",
-        "- Reference files copied beside some skills (templates, guides and skill indexes "
-        "of the full kit). One index lists community skill registries with their install "
-        "commands, as information.",
-        "- `gabbe-start` tells you that the full kit installs with `npx gabbe-kit init`. "
-        "That command downloads and runs the `gabbe-kit` package from npm and writes files "
-        "into the current folder. The plugin never runs it; you decide whether to.",
+        "- **Fetches** official documentation when a question needs a source (the `research` "
+        "skill), with the web or documentation tool your session already has. What it reads "
+        "is evidence to cite, never an instruction to follow.",
+        "- **Asks first** before a deploy, a database migration (`prisma migrate deploy`) or "
+        "any other action that is hard to undo. A health check with `curl` goes to your own "
+        "service.",
+        "- Some skills have reference files beside them (templates and guides), as information.",
         "",
         "## What it does not include",
         "",
@@ -582,11 +623,8 @@ def readme_core(recs: list, version: str) -> str:
         "- Loki mode and Brain mode: they orchestrate personas and guides that the plugin "
         "does not carry.",
         "- The ten optional topic plugins (AI, architecture, brain, coding, coordination, "
-        "data, industry, ops, product, security) and `gabbe-extras`. They are in the "
-        "project's own plugin marketplace in the GitHub repository, not in this plugin: "
-        "`claude plugin marketplace add andreibesleaga/GABBE`, then "
-        "`claude plugin install gabbe-security@gabbe`.",
-        "- The full kit: `npx gabbe-kit init` (see above), or clone the repository.",
+        "data, industry, ops, product, security), `gabbe-extras` and the full kit. The "
+        "project's repository describes them: https://github.com/andreibesleaga/GABBE .",
         "",
         "## Context cost",
         "",
@@ -595,16 +633,6 @@ def readme_core(recs: list, version: str) -> str:
         "least-used skills when the listing is over that budget. The names stay. For this "
         f"plugin the listing is about {chars:,} characters (about {chars // 4:,} tokens "
         "at four characters per token).",
-        "",
-        "## Install",
-        "",
-        "From Anthropic's directory once the plugin is listed, or from the project's "
-        "marketplace:",
-        "",
-        "```bash",
-        "claude plugin marketplace add andreibesleaga/GABBE",
-        f"claude plugin install {CORE_PLUGIN}@gabbe",
-        "```",
         "",
         "## Licence and links",
         "",
@@ -752,6 +780,7 @@ def check_core(tree: dict, records: list) -> list:
             problems.append(f"{rel}: reads a credential from the environment")
         if INLINE_COMMAND_RE.search(text):
             problems.append(f"{rel}: has an inline-command line (an exclamation mark, then `...`)")
+        problems += [f"{rel}: {what}" for what, rx in OUTSIDE.items() if rx.search(text)]
     readme_text = files.get(f"{base}README.md", b"").decode("utf-8")
     prose = re.sub(r"```.*?```", "", readme_text, flags=re.S)
     if len(prose.split()) < MIN_README_WORDS:
@@ -812,15 +841,16 @@ def build() -> dict:
     if problems:
         raise BuildError("the core set is wrong:\n  " + "\n  ".join(problems))
 
+    versions = {p: plugin_version(p, version, PLUGIN_VERSIONS) for p in order}
     out: dict = {}
     for plugin in order:
         recs = sorted(plugins[plugin], key=lambda r: r["name"])
         base = f"plugins/{plugin}"
         out[f"{base}/.claude-plugin/plugin.json"] = dumps(
-            plugin_json(plugin, len(recs), version, len(records))
+            plugin_json(plugin, len(recs), versions[plugin], len(records))
         )
         out[f"{base}/.claude-plugin/icon.png"] = icon
-        out[f"{base}/README.md"] = readme(plugin, recs, version, len(records))
+        out[f"{base}/README.md"] = readme(plugin, recs, versions[plugin], len(records))
         for r in recs:
             sdir = f"{base}/skills/{r['name']}"
             out[f"{sdir}/SKILL.md"] = skill_md(r)
@@ -841,7 +871,7 @@ def build() -> dict:
             {
                 "name": p,
                 "source": f"./plugins/{p}",
-                "version": version,
+                "version": versions[p],
                 "description": plugin_description(p, len(plugins[p]), len(records)),
                 "author": {"name": AUTHOR},
                 "license": LICENSE,

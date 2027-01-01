@@ -72,8 +72,8 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
 
    ```bash
    # Scan container for vulnerabilities
-   trivy image app:latest --severity HIGH,CRITICAL
-   docker scout cves app:latest  # Docker Scout alternative
+   trivy image app:1.4.2 --severity HIGH,CRITICAL
+   docker scout cves app:1.4.2   # Docker Scout alternative
    ```
 
 4. **IaC security check** (if applicable)
@@ -102,7 +102,7 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
    # This ensures rollback is possible without data issues
 
    # Prisma
-   npx prisma migrate deploy --schema=prisma/schema.prisma
+   npx --no-install prisma migrate deploy --schema=prisma/schema.prisma
 
    # Laravel
    php artisan migrate --force --no-interaction
@@ -119,8 +119,8 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
    # Security: non-root user
    RUN addgroup --system appgroup && adduser --system --group appuser
 
-   # Install uv
-   COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
+   # Copy uv from a fixed version of its image (never a moving tag)
+   COPY --from=ghcr.io/astral-sh/uv:<version> /uv /bin/uv
 
    COPY pyproject.toml uv.lock ./
    RUN uv sync --frozen --no-dev
@@ -137,8 +137,8 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
    # Run smoke tests after staging deploy
 
    # Smoke test examples:
-   curl -f https://staging.app.com/health || exit 1
-   curl -f https://staging.app.com/api/v1/ping || exit 1
+   curl -f https://staging.example.com/health || exit 1
+   curl -f https://staging.example.com/api/v1/ping || exit 1
    ```
 
 8. **Smoke tests after deployment**
@@ -167,7 +167,7 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
 10. **Post-deployment verification**
     ```bash
     # Verify production health
-    curl -f https://app.com/health
+    curl -f https://example.com/health
 
     # Check error rates in monitoring (Sentry, Datadog, etc.)
     # Verify no sudden spike in error rate after deploy

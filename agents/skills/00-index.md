@@ -267,7 +267,7 @@ ln -sf /path/to/agents/skills/*/*.skill.md ~/.agent/skills/
 | Skill | File | Triggers | Purpose |
 |---|---|---|---|
 | GABBE Start | `core/gabbe-start.skill.md` | gabbe start, start here, what is gabbe, which skill | Entry point: operating rules, choice of way of working, lifecycle map, state files |
-| Preflight | `core/preflight.skill.md` | preflight, session start, orient | First action: auto-check + load summaries + cost + clarify |
+| Preflight | `core/preflight.skill.md` | preflight, session start, orient | Start of a session: checks, summaries, cost, open questions |
 | Clarify | `core/clarify.skill.md` | clarify, ambiguous, what to ask | Uncertainty-aware clarifying questions, every step |
 | Update Scan | `core/update-scan.skill.md` | check for updates, new tools, self-evolve | Discover + adopt best skills/tools/MCPs/models (gated) |
 | State Preserve | `core/state-preserve.skill.md` | save state, checkpoint, dont lose progress | Continuous + pre-cutoff state save for lossless resume |

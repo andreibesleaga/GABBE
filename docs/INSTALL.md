@@ -162,6 +162,17 @@ Ten optional **topic plugins** (`gabbe-ai`, `gabbe-architecture`, `gabbe-brain`,
 kit-maintenance skills of `agents/skills/core/`. They are in the project's marketplace only
 and are not submitted. A skill is in exactly one plugin.
 
+**Versions.** A plugin has the kit's version, or its own higher one when its text was
+corrected after the last kit release (`PLUGIN_VERSIONS` in `scripts/build_claude_plugin.py`).
+Claude Code updates an installed plugin when that number rises. Anthropic's directory
+follows the branch `plugin-directory`, not `main`, so it sees a new version only when that
+branch moves.
+
+**What the text of `gabbe` may not say.** The plugin never tells the agent to download or
+install a program, a plugin or the kit, names no tool server and no token variable. It uses
+the tools your project already has (`npx --no-install <tool>` fails instead of downloading).
+The build refuses other wording (`OUTSIDE` in the same script).
+
 **Why a curated set.** Claude Code lists every installed skill's name and description in
 context so that Claude knows what exists. The budget is 1% of the model's context window.
 When the listing is over it, Claude Code drops descriptions, starting with the skills you use

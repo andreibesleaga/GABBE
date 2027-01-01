@@ -28,7 +28,7 @@ Each command below was checked against its tool's own documentation on 2026-11-2
    ```
    `cargo audit` is the usual tool for Rust (not re-verified; check its repository first).
 2. **Install from the lockfile only.** Commit the lockfile. In CI install with the command that fails when the lockfile and manifest differ (for npm: `npm ci`; check the npm documentation). For pip, use a requirements file with hashes and `pip-audit --require-hashes -r requirements.txt`.
-3. **Pin.** Exact versions or a lockfile for application dependencies. In GitHub Actions workflows pin third-party actions to a full commit SHA, taken from the action's own repository, and set the default `GITHUB_TOKEN` permission to read-only (GitHub's security hardening guide).
+3. **Pin.** Exact versions or a lockfile for application dependencies. In GitHub Actions workflows pin third-party actions to a full commit SHA, taken from the action's own repository, and set the permission of the workflow's default token to read-only (GitHub's security hardening guide).
 4. **Produce an SBOM** for every release of tier 2 and tier 3 software (tier 1: optional). Done when the file exists and its spec version is recorded.
    ```bash
    syft ./my-project -o cyclonedx-json=sbom.cdx.json -o spdx-json=sbom.spdx.json

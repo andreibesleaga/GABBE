@@ -1,7 +1,7 @@
 ---
 name: preflight
-description: Mandated first action — auto-check, load the lite skill index + memory + cost, recommend the optimal set, then clarify.
-triggers: [preflight, session start, before anything, start, begin, kickoff, what should I use, load context, orient, first step]
+description: Checks the state of a GABBE project, reads the skill index, the memory headers and the cost setting, recommends the skills for the task and lists the open questions. Use when the user asks for a preflight, or when a GABBE project starts a session or a major task.
+triggers: [preflight, session start, kickoff, what should I use, load context]
 tags: [core]
 core: true
 context_cost: medium
@@ -9,7 +9,7 @@ context_cost: medium
 # Preflight Skill
 
 ## Goal
-Run before any other work at the start of every session and every major task. Check health, load a compact
+Give a session or a major task of a GABBE project a short, checked start. Check health, load a compact
 summary of what exists, state the cost posture, recommend the right skills, guides and persona for the task, flag
 what is new, then ask the user the clarifying questions. It loads summaries and state headers, not full bodies.
 
@@ -46,7 +46,7 @@ do not reload old snapshots because they exist.
 - Spec: does a spec exist for a non-trivial task? If not, recommend `product/spec-writer.skill` and
   `clarify.skill` before code.
 - Trace: confirm the run is traced (`core/audit-trail.skill`); `AUDIT_LOG.md` is the minimum.
-- MCP: if an essential server is not enabled, recommend it.
+- Tools: name the connected tools that fit the task (documentation, search, issue tracker). If a needed one is missing, say so; the user decides.
 - Persona: name the best fit (`coordination/persona-selector.skill`).
 - Reasoning: a direct answer for simple work; tool use for tool-driven work; a verify step before "done" on
   anything where correctness matters; branching search only for hard, high-value problems.
@@ -65,13 +65,13 @@ reversible.
 - Health: integrity [PASS/FAIL]; memory loaded [phase, latest snapshot date]
 - Inventory: skills [N] guides [N] templates [N] personas [N]; new since last preflight [list or none]
 - Cost: autonomy [ask|auto|hybrid]; budget [tokens/cost or "not enforced"]
-- Recommended: skills [1–3 with context_cost]; guides [1–2]; persona [name]; MCP [enable X | none]
+- Recommended: skills [1–3 with context_cost]; guides [1–2]; persona [name]; tools [connected ones to use | none]
 - Spec: [exists | write first]; trace: [audit trail | AUDIT_LOG only]; reasoning: [direct | tool use | verify]
 - Clarifying questions: [batch from clarify.skill]
 ```
 
 ## Constraints
-- Run before the first substantive action of a session and of each major task.
+- It comes before the first change of the session or task it was called for.
 - Load summaries and headers only. Never bulk-load full skill or guide bodies here.
 - Never adopt new or changed capabilities outside the autonomy and cost bounds (`update-scan.skill`).
 - End with the clarifying questions; never silently assume requirements.

@@ -38,7 +38,7 @@ The Research Gate is a mandatory checkpoint before using any:
 2. **Classify the gap**
 
    **Technical API gap:**
-   - Unknown library API → invoke research.skill, use Context-7 MCP
+   - Unknown library API → invoke research.skill, start with the library's own documentation
    - Example: "What are the exact parameters for Prisma's `findMany` with cursor pagination?"
 
    **Security gap:**
@@ -55,7 +55,7 @@ The Research Gate is a mandatory checkpoint before using any:
 
 3. **Invoke research.skill**
    - Pass the precise question and required source tier
-   - For technical: Context-7 MCP first
+   - For technical: the library's own documentation first
    - For security: OWASP/NIST required
    - For regulatory: official government/standards body required
 
@@ -105,7 +105,7 @@ mongoose.connect(url, { useNewUrlParser: true }); // Option removed in Mongoose 
 
 ## Constraints
 - NEVER implement security mechanisms without verified authoritative source
-- NEVER assume library API from training data when Context-7 MCP is available
+- NEVER assume library API from training data when its documentation can be read
 - NEVER interpret regulatory requirements without official source
 - When in doubt: research.skill first, code second
 

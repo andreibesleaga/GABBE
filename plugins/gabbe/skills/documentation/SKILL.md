@@ -98,22 +98,23 @@ Generate accurate, useful documentation for public APIs, modules, and the projec
    - README must reflect the CURRENT state of the project, not aspirations
 
 5. **Generate API documentation**
-   If OpenAPI spec exists at `docs/api/openapi.yaml`:
+   If an OpenAPI spec exists at `docs/api/openapi.yaml`, use the tool the project already has (`--no-install`
+   fails instead of downloading one; then name the tool and let the human add it):
    ```bash
-   # Scalar API docs (modern UI)
-   npx @scalar/cli@2.21.0 serve docs/api/openapi.yaml
+   # Scalar: live preview
+   npx --no-install scalar document serve docs/api/openapi.yaml
 
-   # Redoc (alternative)
-   npx @redocly/cli@2.82.0 preview-docs docs/api/openapi.yaml
+   # Redocly (alternative): one HTML file
+   npx --no-install redocly build-docs docs/api/openapi.yaml
    ```
 
 6. **Generate module documentation** (if tooling configured)
    ```bash
    # TypeDoc for TypeScript
-   npx typedoc src/ --out docs/typedoc/
+   npx --no-install typedoc src/ --out docs/typedoc/
 
    # JSDoc for JavaScript
-   npx jsdoc src/ -r -d docs/jsdoc/
+   npx --no-install jsdoc src/ -r -d docs/jsdoc/
 
    # Laravel Scribe for PHP APIs
    php artisan scribe:generate

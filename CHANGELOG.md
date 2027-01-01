@@ -6,6 +6,30 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ---
 
+## [Unreleased]
+
+### Changed — plugins `gabbe` 1.2.1 and `gabbe-security` 1.2.1 (the kit stays 1.2.0)
+
+- **The skills of the `gabbe` plugin use only what is already there.** They no longer tell the agent to install a
+  tool, a plugin or the kit, name no tool server and no token variable. Project tools run as
+  `npx --no-install <tool>`, which fails instead of downloading; a missing tool is named and the human adds it.
+  Changed skills: `code-archaeology`, `dependency-security`, `dependency-upgrade`, `deployment`, `documentation`,
+  `gabbe-start`, `integrity-check`, `knowledge-gap`, `mutation-testing`, `pbt-strategy`, `preflight`, `research`,
+  `self-heal`; changed guide: `security-baseline`. The build refuses such wording from now on.
+- The descriptions of `preflight` and `gabbe-start` say when the skill fits; `preflight` no longer triggers on
+  common words such as "start" and "begin". `AGENTS.md` still calls it at the start of a session.
+- The README of the `gabbe` plugin has four example requests and says what the skills run, write and fetch.
+- A plugin can have its own version, higher than the kit's, so a correction of its text needs no kit release.
+
+### Fixed
+
+- `documentation`: the preview commands for OpenAPI files are ones the tools have (`scalar document serve`,
+  `redocly build-docs`; `redocly preview-docs` no longer exists).
+- `deployment`: the image examples name a fixed version instead of `latest`, and the health-check examples use
+  `example.com` instead of an address that belongs to someone else.
+
+---
+
 ## [1.2.0] — 2026-11-22 — the complete kit
 
 ### Changed — the kit's rules (read these before you upgrade a project)

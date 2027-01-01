@@ -29,17 +29,14 @@ Find accurate, current answers from authoritative sources only. Prevent API hall
    - Include: what you need to know (API signature, behavior, requirements)
    - Example: "What are the valid values for the SameSite attribute in Set-Cookie header per RFC 6265?"
 
-2. **Use Context-7 MCP first** (for library/SDK questions)
-   ```
-   # Context-7 provides up-to-date, version-specific library documentation
-   # Use it to avoid hallucinating deprecated or non-existent API methods
-   context7: resolve-library-id "express"
-   context7: get-library-docs "/expressjs/express" topic="routing"
-   ```
+2. **Start with the library's own documentation** (for library/SDK questions)
+   - Use the documentation tool of your session if one is already connected; otherwise open the official site.
+   - Ask for the exact library, version and topic (for example Express 5, routing). This avoids deprecated or
+     non-existent API methods.
 
 3. **Search with authoritative source filter**
 
-   Using Brave Search MCP or Tavily MCP:
+   With the search tool of your session, if it has one:
    ```
    # Add site: filter to restrict to official sources
    query: "JWT signature verification site:nodejs.org OR site:rfc-editor.org"

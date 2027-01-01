@@ -1,6 +1,6 @@
 ---
 name: gabbe-start
-description: Entry point to GABBE. Gives the operating rules, how to choose the way of working (small change, new project, existing codebase, resume, large build), where state is kept and which skill to use next. Use when starting any task with GABBE, when asked what GABBE is, or when unsure which skill to use.
+description: Entry point to GABBE. Gives the operating rules, how to choose the way of working (small change, new project, existing codebase, resume, large build), where state is kept and which skill to use next. Use when the user asks for GABBE, asks what it is, or asks which GABBE skill fits a task.
 triggers: [gabbe start, start here, how do I use gabbe, what is gabbe, where do I begin, which skill, getting started]
 tags: [core, entry]
 core: true
@@ -9,7 +9,7 @@ context_cost: medium
 # GABBE Start
 
 ## Goal
-Be the first thing an agent reads. GABBE is a Markdown kit of rules, skills, guides and templates for building software with an AI agent under human control. It defines a 14-phase lifecycle (S00 to S13) with six human gates, test-first work, quality gates and memory files that let a new session continue where the last one stopped. This skill carries the rules and the map, so it works with the plugin alone and with the full kit.
+Explain GABBE and choose the way of working. GABBE is a Markdown kit of rules, skills, guides and templates for building software with an AI agent under human control. It defines a 14-phase lifecycle (S00 to S13) with six human gates, test-first work, quality gates and memory files that let a new session continue where the last one stopped. This skill carries the rules and the map, so it works with the plugin alone and with the full kit.
 
 ## How to name and open other skills
 Skills are named without a path in this file. With the Claude Code plugin, invoke `gabbe:<name>` (the slash form is `/gabbe:<name>`). With the full kit, read `agents/skills/<folder>/<name>.skill.md`. A name marked * is not in the plugin: it is in the full kit or a topic plugin (see "What the plugin does not include").
@@ -68,8 +68,7 @@ If these files do not exist, offer to create them and create them only when the 
 ## What the plugin does not include
 - The always-loaded files `AGENTS.md` and `CONSTITUTION.md` (their rules are summarised above), the personas, guides, templates beyond those some skills copy, installers, and most of the other skills.
 - Loki mode and Brain mode: they depend on personas and guides that the plugin does not carry.
-- Full kit: the human can run `npx gabbe-kit init` in the project. That command downloads and runs the `gabbe-kit` package from npm and writes files into the current directory. Do not run it yourself; the human decides.
-- Topic plugins (AI, architecture, coding, ops, product, security and others): in the project's own marketplace at github.com/andreibesleaga/GABBE (`claude plugin marketplace add andreibesleaga/GABBE`).
+- The full kit and the topic plugins (AI, architecture, coding, ops, product, security and others). The project's repository, github.com/andreibesleaga/GABBE, describes them for the human, who decides whether to add them. Do not install them yourself.
 
 ## Steps
 1. Read the operating rules.
@@ -86,6 +85,6 @@ Open with the way of working chosen, the current phase, the next skill and any q
 
 ## Limits and safety
 - This skill gives rules and a map; it runs no command and writes no file. Any file it names is created only when the human agrees.
-- Never run `npx gabbe-kit init` or any package launcher without the human's yes in the current request.
+- Never download or install a package, plugin or program without the human's yes in the current request.
 - A gate marked HUMAN is never passed on the agent's own judgement: stop and ask.
 - If a project's own `CONSTITUTION.md` or `AGENTS.md` exists, it overrides this summary.

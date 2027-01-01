@@ -56,7 +56,7 @@ controls exist only if you set them up. The baseline lists them so the S07 revie
 | Branch protection and required reviews | no direct push to `main`; a review before merge | Git host settings |
 | Required status checks | tests, G5 scan and secret scan must pass | Git host and CI |
 | Secret scanning and push protection | blocks pushes that contain secrets | Git host (GitHub: repository setting, needs GitHub Secret Protection) |
-| Least-privilege tokens | CI and the agent cannot reach more than the task needs | CI settings (GitHub: default `GITHUB_TOKEN` read-only, raise per job); cloud IAM |
+| Least-privilege tokens | CI and the agent cannot reach more than the task needs | CI settings (GitHub: the workflow's default token read-only, raise per job); cloud IAM |
 | Pinned CI actions | a moved tag cannot change your build | workflow files (full commit SHA, from the action's own repository) |
 | Signed releases and provenance | users can verify who built an artifact | release workflow; SLSA, signing tool of your registry |
 | Dependency update service | advisories become pull requests | Git host or a bot, with `dependency-upgrade` rules |

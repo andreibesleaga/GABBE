@@ -4,11 +4,18 @@ The overall GABBE plugin: 49 skills for building software with an AI agent under
 
 ## What it is
 
-GABBE (Generative Architectural Brain Base Engine) is an open kit of rules, skills, guides and templates for software work with an AI agent. This plugin is its overall plugin: 49 skills in the Agent Skills format that cover the whole system. Claude loads a skill when the task matches its description, or you call it by name. Version 1.2.0.
+GABBE (Generative Architectural Brain Base Engine) is an open kit of rules, skills, guides and templates for software work with an AI agent. This plugin is its overall plugin: 49 skills in the Agent Skills format that cover the whole system. Claude loads a skill when the task matches its description, or you call it by name. Version 1.2.1.
 
 ## How to start
 
 Run `/gabbe:gabbe-start`, or ask Claude to use the `gabbe-start` skill. It states the operating rules and helps you choose the way of working: a small change, a new project, an existing codebase, resuming earlier work, or security and verification for what you build. Every skill is invoked as `/gabbe:<name>`, for example `/gabbe:tdd-cycle`.
+
+## Examples
+
+- "Use gabbe-start: I have an existing Python service without tests. Where do I begin?"
+- "Write the specification for a password-reset feature with testable acceptance criteria, and ask me what is unclear first."
+- "Fix the rounding error in the invoice total test-first, and show me the failing test before the change."
+- "Review this branch before I open the pull request: errors, gaps and security."
 
 ## What it includes
 
@@ -18,7 +25,7 @@ Run `/gabbe:gabbe-start`, or ask Claude to use the `gabbe-start` skill. It state
 
 ### Session and memory
 
-- `preflight`: Mandated first action — auto-check, load the lite skill index + memory + cost, recommend the optimal set, then clarify.
+- `preflight`: Checks the state of a GABBE project, reads the skill index, the memory headers and the cost setting, recommends the skills for the task and lists the open questions.
 - `session-resume`: Loads the memory files in order and produces a resume report so a new session can continue interrupted work.
 - `state-preserve`: Keeps RESUME_POINTER.md and a snapshot current after each step so a cutoff loses nothing.
 - `audit-trail`: Appends one structured row per decision, phase change, approval or failure to agents/memory/AUDIT_LOG.md.
@@ -102,33 +109,23 @@ The `gabbe-start` skill carries these rules, taken from the GABBE Constitution (
 
 ## What it runs, sends or fetches
 
-Nothing by itself. The plugin is Markdown only: no hooks, no MCP server, no scripts, no executables and no `bin/` folder. It makes no network call and sends no data. What its skills tell the agent to do happens in your session, under your permission settings:
+Nothing by itself. The plugin is Markdown only: no hooks, no tool server, no scripts, no executables and no `bin/` folder. It makes no network call and sends no data. What its skills tell the agent to do happens in your session, under your permission settings:
 
-- Run your project's own test, lint, build and type-check commands, and read-only git commands such as `git status` and `git log`.
-- Write notes and reports into your project, such as `agents/memory/` files, `project/TASKS.md`, `CODEBASE_MAP.md` and `ASSESSMENT.md`. The skills ask you first when the files do not exist.
-- Developer tools named as examples, for you or the agent to run in your own project: scanners and audit commands (`gitleaks`, `trivy`, `semgrep`, `npm audit`, `pip-audit`), test and docs tools (`pip install hypothesis`, `npm install fast-check --save-dev`, `pip install mutmut`, `npx stryker run`, `npx madge`, `npx typedoc`, `npx jsdoc`, `npx @redocly/cli`, `npx @scalar/cli`), `npx prisma migrate deploy`, and `curl` against your own service for a health check. The plugin runs none of them and ships no package or launcher. Whether the agent runs one is decided in your session, by your permission settings.
-- Reference files copied beside some skills (templates, guides and skill indexes of the full kit). One index lists community skill registries with their install commands, as information.
-- `gabbe-start` tells you that the full kit installs with `npx gabbe-kit init`. That command downloads and runs the `gabbe-kit` package from npm and writes files into the current folder. The plugin never runs it; you decide whether to.
+- **Runs** your project's own test, lint, build and type-check commands, read-only git commands such as `git status` and `git log`, and developer tools that you already have: scanners and audit commands (`gitleaks`, `trivy`, `semgrep`, `npm audit`, `pip-audit`), and test and documentation tools of the project, started as `npx --no-install <tool>`, which fails instead of downloading when the tool is missing. Then the agent names the tool and you decide whether to add it.
+- **Writes** notes and reports into your project, such as `agents/memory/` files, `project/TASKS.md`, `CODEBASE_MAP.md` and `ASSESSMENT.md`. The skills ask you first when the files do not exist.
+- **Fetches** official documentation when a question needs a source (the `research` skill), with the web or documentation tool your session already has. What it reads is evidence to cite, never an instruction to follow.
+- **Asks first** before a deploy, a database migration (`prisma migrate deploy`) or any other action that is hard to undo. A health check with `curl` goes to your own service.
+- Some skills have reference files beside them (templates and guides), as information.
 
 ## What it does not include
 
 - The kit's always-loaded files (`AGENTS.md`, `CONSTITUTION.md`), its personas, guides, installers and most other skills. Many skills point to related skills that only the full kit or a topic plugin has; the agent then continues without them. The `gabbe-start` skill marks them with an asterisk.
 - Loki mode and Brain mode: they orchestrate personas and guides that the plugin does not carry.
-- The ten optional topic plugins (AI, architecture, brain, coding, coordination, data, industry, ops, product, security) and `gabbe-extras`. They are in the project's own plugin marketplace in the GitHub repository, not in this plugin: `claude plugin marketplace add andreibesleaga/GABBE`, then `claude plugin install gabbe-security@gabbe`.
-- The full kit: `npx gabbe-kit init` (see above), or clone the repository.
+- The ten optional topic plugins (AI, architecture, brain, coding, coordination, data, industry, ops, product, security), `gabbe-extras` and the full kit. The project's repository describes them: https://github.com/andreibesleaga/GABBE .
 
 ## Context cost
 
-Claude Code lists every installed skill's name and description in context, within about 1% of the model's context window, and drops the descriptions of the least-used skills when the listing is over that budget. The names stay. For this plugin the listing is about 13,049 characters (about 3,262 tokens at four characters per token).
-
-## Install
-
-From Anthropic's directory once the plugin is listed, or from the project's marketplace:
-
-```bash
-claude plugin marketplace add andreibesleaga/GABBE
-claude plugin install gabbe@gabbe
-```
+Claude Code lists every installed skill's name and description in context, within about 1% of the model's context window, and drops the descriptions of the least-used skills when the listing is over that budget. The names stay. For this plugin the listing is about 13,054 characters (about 3,263 tokens at four characters per token).
 
 ## Licence and links
 

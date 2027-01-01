@@ -68,7 +68,7 @@ Before starting, read `agents/memory/CONTINUITY.md`:
    **Agents may self-heal autonomously:**
    - Type errors and lint errors
    - Test assertion updates (when behavior spec changed, not logic)
-   - Deprecated API calls (verified via Context-7 MCP)
+   - Deprecated API calls (verified in the library's documentation)
    - Import path corrections
    - Missing await on async calls
    - Patch/minor version dependency bumps
@@ -84,8 +84,8 @@ Before starting, read `agents/memory/CONTINUITY.md`:
 
 3. **Research if needed (for unknown errors)**
    - Invoke research.skill with the error message + library version
-   - Check Context-7 MCP for library-specific error patterns
-   - Check GitHub issues for the library (via GitHub MCP)
+   - Check the library's documentation for known error patterns
+   - Check the library's issue tracker
    - If past-knowledge (knowledge cutoff) might be wrong: research current version
 
 4. **Hypothesize and implement fix**

@@ -18,7 +18,7 @@ Document significant architectural decisions in a structured format so that futu
 - Choosing between multiple valid architectural approaches
 - Any decision that would be hard or expensive to reverse
 - Any decision affecting security or data handling
-- Deviating from patterns established in AGENTS.md
+- Deviating from patterns established in the project rules
 
 ## Steps
 
@@ -33,7 +33,7 @@ Document significant architectural decisions in a structured format so that futu
    - Gather: pros, cons, community adoption, security track record, maintenance status
 
 3. **Evaluate options** against project constraints
-   - Which option best fits the tech stack in AGENTS.md?
+   - Which option best fits the tech stack in the project rules?
    - Which option is most compatible with the architecture rules?
    - What are the performance and security implications?
    - What is the migration cost if we change later?

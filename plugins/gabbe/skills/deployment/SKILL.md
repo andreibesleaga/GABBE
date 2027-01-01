@@ -43,8 +43,8 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
      build:
        needs: [test]  # Build only after tests pass
        steps:
-         - run: docker build -t app:${{ github.sha }} .
-         - run: trivy image app:${{ github.sha }}  # Container scan
+         - run: [build the image, tagged with the commit]
+         - run: [scan that image]            # Container scan
 
      deploy-staging:
        needs: [build]
@@ -52,30 +52,16 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
    ```
 
 3. **Docker container security check**
-   ```dockerfile
-   # Verify Dockerfile follows security best practices:
-   FROM node:22-alpine AS base     # Use specific version (not :latest)
-   WORKDIR /app
-
-   # Security: run as non-root user
-   RUN addgroup -S appgroup && adduser -S appuser -G appgroup
-
-   # Security: copy only necessary files
-   COPY package*.json ./
-   RUN npm ci --only=production     # No dev dependencies in production
-
-   COPY --chown=appuser:appgroup . .
-
-   USER appuser                     # Never run as root
-
-   EXPOSE 3000
-   CMD ["node", "dist/server.js"]
-   ```
+   Read the image definition and check each line:
+   - the base image has a fixed version (not a moving tag);
+   - the work runs as a non-root user, created in the image;
+   - only the files the program needs are copied in, owned by that user;
+   - dependencies come from the lockfile, without development dependencies;
+   - one port and one start command.
 
    ```bash
    # Scan container for vulnerabilities
    trivy image app:1.4.2 --severity HIGH,CRITICAL
-   docker scout cves app:1.4.2   # Docker Scout alternative
    ```
 
 4. **IaC security check** (if applicable)
@@ -91,11 +77,11 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
 5. **Environment configuration**
    ```bash
    # Verify all required env vars are documented and configured
-   # Check: .env.example has all vars without values
+   # Check: the example environment file has all vars without values
    # Check: production env vars set in GitHub Secrets / AWS SSM / Vault
 
    # Never: env vars with secrets in CI/CD config files
-   # Never: docker-compose.yml with hardcoded production secrets
+   # Never: a compose file with hardcoded production secrets
    ```
 
 6. **Database migration execution** (before deploying new code). Show the exact command and the target database, and run it only after the human confirms.
@@ -103,44 +89,18 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
    # Run migrations BEFORE deploying new code (backward compatible)
    # This ensures rollback is possible without data issues
 
-   # Prisma
-   npx --no-install prisma migrate deploy --schema=prisma/schema.prisma
-
-   # Laravel
-   php artisan migrate --force --no-interaction
-
-   # Python (Alembic)
-   uv run alembic upgrade head
+   # The command is the migration tool's own, for example:
+   #   Prisma: prisma migrate deploy    Laravel: php artisan migrate    Alembic: alembic upgrade head
    ```
 
-   **Python Docker Security:**
-   ```dockerfile
-   FROM python:3.12-slim-bookworm AS base
-   WORKDIR /app
-
-   # Security: non-root user
-   RUN addgroup --system appgroup && adduser --system --group appuser
-
-   # Copy uv from a fixed version of its image (never a moving tag)
-   COPY --from=ghcr.io/astral-sh/uv:<version> /uv /bin/uv
-
-   COPY pyproject.toml uv.lock ./
-   RUN uv sync --frozen --no-dev
-
-   COPY --chown=appuser:appgroup . .
-
-   USER appuser
-   CMD ["uv", "run", "fastapi", "run", "src/main/main.py", "--port", "8000"]
-   ```
+   **Python images:** the same checks; use a slim base image with a fixed version.
 
 7. **Deploy to staging first**
    ```bash
    # Blue-Green or rolling deployment
    # Run smoke tests after staging deploy
 
-   # Smoke test examples:
-   curl -f https://staging.example.com/health || exit 1
-   curl -f https://staging.example.com/api/v1/ping || exit 1
+   # Smoke test examples: GET /health and GET /api/v1/ping on the staging address answer 200
    ```
 
 8. **Smoke tests after deployment**
@@ -169,7 +129,7 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
 10. **Post-deployment verification**
     ```bash
     # Verify production health
-    curl -f https://example.com/health
+    # GET /health on the production address answers 200
 
     # Check error rates in monitoring (Sentry, Datadog, etc.)
     # Verify no sudden spike in error rate after deploy
@@ -191,9 +151,7 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
     # Kubernetes rollback:
     kubectl rollout undo deployment/app --to-revision=N
 
-    # Docker Compose rollback:
-    docker pull app:v1.2.3
-    docker compose up -d
+    # Compose rollback: start the previous image version (v1.2.3) again
     ```
 
 ## Constraints

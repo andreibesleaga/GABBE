@@ -81,7 +81,7 @@ Before starting, read `agents/memory/CONTINUITY.md`:
    - Breaking API changes
    - Security-affecting changes
    - Major version dependency bumps
-   - Any change to CONSTITUTION.md
+   - Any change to the constitution
    - Unknown error after research finds no solution
 
 3. **Research if needed (for unknown errors)**
@@ -156,7 +156,7 @@ Once human provides direction:
 Either: "SELF-HEALED — fixed on attempt [N]. All tests passing." OR "ESCALATION REQUIRED — [report]"
 
 ## Cost & Permission Gating
-Self-healing is bounded by `GABBE_AUTONOMY` + budget (AGENTS.md §8, Article X):
+Self-healing is bounded by `GABBE_AUTONOMY` + budget (the project rules §8, Article X):
 - **Cost-aware retries:** each attempt costs tokens. Try the cheapest diagnosis→fix path first; do not escalate to expensive reasoning or SOTA models for a simple lint/type fix. If a fix genuinely needs an expensive approach, **ask first** (hybrid *and* auto pause for expensive/SOTA/irreversible).
 - **Protected files:** never edit build/IaC/CI/dependency manifests during a heal loop unless the failure is specifically dependency/build-related and within the §8 allowlist — otherwise escalate.
 - **Bounded loop = cost ceiling:** the 5-attempt cap also caps spend; on exhaustion STOP and escalate rather than burning budget.
@@ -164,7 +164,7 @@ Self-healing is bounded by `GABBE_AUTONOMY` + budget (AGENTS.md §8, Article X):
 - **Misaligned-replay guard:** learn only from the *successful* fix; never feed a failed attempt back as a pattern to repeat (`update-scan.skill`).
 
 ## Limits and safety
-- Edit only the file or module that failed. Build files, IaC, CI config and dependency manifests are off limits unless the failure is a dependency or build failure inside the AGENTS.md section 8 allowlist.
+- Edit only the file or module that failed. Build files, IaC, CI config and dependency manifests are off limits unless the failure is a dependency or build failure inside the allowlist of the project rules (section 8).
 - Stop and write the escalation report at the same fix a third time, at the fifth attempt, or at recursion depth 10.
 - Never fix a failure by deleting or weakening a test, switching off a lint or security check, changing file permissions, or disabling authentication or CSRF. These are not valid hypotheses.
 - A fix that downgrades a dependency needs the human's yes (it may bring back a known vulnerability).

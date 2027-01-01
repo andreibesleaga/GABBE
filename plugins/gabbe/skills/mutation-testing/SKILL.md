@@ -1,6 +1,6 @@
 ---
 name: mutation-testing
-description: "Measure how well tests detect faults by mutating changed code, reading surviving mutants, and enforcing a mutation-score floor that a human sets. Use at S06 for level 1 and above, or when line coverage is high but confidence in the tests is low. Use when: mutation testing, mutation score, surviving mutants, test quality, stryker, mutmut, pitest, cargo-mutants."
+description: "Measure how well tests detect faults by mutating changed code, reading surviving mutants, and enforcing a mutation-score floor that a human sets. Use at S06 for level 1 and above, or when line coverage is high but confidence in the tests is low. Use when: mutation testing, mutation score, surviving mutants, test quality, stryker, mutmut, pitest."
 license: CC-BY-SA-4.0
 metadata:
   source: "agents/skills/coding/mutation-testing.skill.md"
@@ -19,16 +19,14 @@ A mutation tool makes small faults ("mutants") in the code and re-runs the tests
 | Ecosystem | Tool | Run |
 |---|---|---|
 | Python | mutmut | `mutmut run`, then `mutmut browse` |
-| JavaScript/TypeScript | StrykerJS | `npx --no-install stryker run` |
+| JavaScript/TypeScript | StrykerJS | `stryker run`, with the project's own copy |
 | Java | PIT (plugin in `pom.xml`) | `mvn test-compile org.pitest:pitest-maven:mutationCoverage` |
 | C# | Stryker.NET | `dotnet stryker` in the test project |
-| Rust | cargo-mutants | `cargo mutants` |
 
    The tool is missing from the project? Name it and stop: it is a new dependency, and the human adds it from the tool's own documentation.
 
    No tool is listed for another language: say so in the report and use level 1 without a floor. Done when the tool runs once on the project.
 2. Scope to changed code, not the whole repository.
-   - Rust: `git diff origin/main > changes.diff` then `cargo mutants --in-diff changes.diff`.
    - StrykerJS: set `mutate` to the changed files, for example `"mutate": ["src/orders/*.ts", "!src/**/*.spec.ts"]`; `--incremental` reuses earlier results (stored in `reports/stryker-incremental.json`).
    - Stryker.NET: `dotnet stryker --since:main`.
    - mutmut: `mutmut run "my_module*"` or `only_mutate` in `[tool.mutmut]`; it re-tests only changed functions between runs.
@@ -39,7 +37,7 @@ A mutation tool makes small faults ("mutants") in the code and re-runs the tests
    - Equivalent mutant (same behaviour, for example a changed log string): mark it with a one-line reason in the report.
    - Dead or unreachable code: propose its removal.
    Done when no survivor is unclassified.
-5. Compute the score for the changed code and compare it with the floor in `ASSURANCE_PLAN` (or `AGENTS.md`). Enforce it in CI where the tool supports it: Stryker `thresholds.break`, Stryker.NET `--break-at`, PIT `mutationThreshold`.
+5. Compute the score for the changed code and compare it with the floor in `ASSURANCE_PLAN` (or the project rules). Enforce it in CI where the tool supports it: Stryker `thresholds.break`, Stryker.NET `--break-at`, PIT `mutationThreshold`.
 6. Fill the `MUTATION_REPORT`: scope, tool and version, score, survivors and decisions.
 
 ## What a floor means, and who sets it

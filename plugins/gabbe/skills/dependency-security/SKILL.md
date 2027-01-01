@@ -20,22 +20,16 @@ Phase and gate: S02 (dependency choices), S05 (pinning), S06 (quality gate G5: n
 Each command below was checked against its tool's own documentation on 2026-11-21. Run only the ones that fit the project. Save each output under `docs/security/evidence/`. A tool that is not installed is reported as "not run".
 
 1. **Scan for known vulnerabilities (SCA).** Done when the output is saved and every CRITICAL and HIGH finding is fixed or accepted (see step 7). This is quality gate G5.
-   ```bash
-   npm audit --audit-level=high            # Node.js; non-zero exit at or above the level
-   composer audit --locked                 # PHP; audits composer.lock
-   pip-audit -r requirements.txt           # Python; `pip-audit --locked .` for a pyproject.toml or pylock project
-   uv audit                                # Python projects managed with uv
-   osv-scanner scan -L package-lock.json   # any lockfile; `osv-scanner scan -r .` scans a directory
-   ```
-   `cargo audit` is the usual tool for Rust (not re-verified; check its repository first).
-2. **Install from the lockfile only.** Commit the lockfile. In CI install with the command that fails when the lockfile and manifest differ (for npm: `npm ci`; check the npm documentation). For pip, use a requirements file with hashes and `pip-audit --require-hashes -r requirements.txt`.
+   Use the audit command of the project's own package manager: run it on the lockfile, with a level of high, and keep
+   its exit status. `osv-scanner scan -r .` reads any lockfile in a directory.
+2. **Install from the lockfile only.** Commit the lockfile. In CI install with the command that fails when the lockfile and manifest differ (the package manager's documentation names it). For a Python requirements file, use hashes.
 3. **Pin.** Exact versions or a lockfile for application dependencies. In GitHub Actions workflows pin third-party actions to a full commit SHA, taken from the action's own repository, and set the permission of the workflow's default token to read-only (GitHub's security hardening guide).
 4. **Produce an SBOM** for every release of tier 2 and tier 3 software (tier 1: optional). Done when the file exists and its spec version is recorded.
    ```bash
    syft ./my-project -o cyclonedx-json=sbom.cdx.json -o spdx-json=sbom.spdx.json
    ```
    CycloneDX 1.7 (ECMA-424) and SPDX 3.0 are the current specifications; a tool may still write an older version, so read the version in the output file.
-5. **Provenance for published artifacts** (tier 3, or any package or image others install). Build in CI, not on a laptop. SLSA v1.2 Build L1 means the build writes provenance that names the output by digest; L2 adds signed provenance from a hosted build platform; L3 adds isolated builds. Record the level reached and the gap to the next one. For npm packages, `npm audit signatures` checks registry signatures and provenance of what you install.
+5. **Provenance for published artifacts** (tier 3, or any package or image others install). Build in CI, not on a laptop. SLSA v1.2 Build L1 means the build writes provenance that names the output by digest; L2 adds signed provenance from a hosted build platform; L3 adds isolated builds. Record the level reached and the gap to the next one. Where the package manager can check registry signatures and provenance of what you install, run that check.
 6. **Check a new dependency before adding it.** Name spelling (typosquatting), maintainer, last release, licence (`legal-review.skill.md`), install scripts. Prefer a scoped name. One line per dependency in the pull request.
 7. **Triage and exceptions.** Fix by upgrading one dependency at a time (`ops/dependency-upgrade.skill.md`). If a fix is not possible, the human accepts the risk: a row in the open risks of `project/SECURITY_BASELINE.md` with name, date and reason. Only then add the finding to an ignore list.
 8. **Keep it current.** At S11 repeat step 1 on a schedule set in the baseline (`ops/dependency-lifecycle.skill.md`) and when an advisory names a dependency you use.

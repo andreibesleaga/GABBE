@@ -30,7 +30,7 @@ Implement any feature using strict Test-Driven Development: write the failing te
    - For each Security or Privacy requirement, write the test first; the test must fail when the control is removed
 
 3. **Run the test — MUST FAIL**
-   - Run: `[test command from AGENTS.md]`
+   - Run: `[test command from the project rules]`
    - Confirm the test fails with the expected error (not a different error)
    - **FALSE POSITIVE CHECK:** If the test passes immediately with NO implementation → the test is broken
      - Common causes: wrong file path, wrong import, test assertion always true
@@ -46,7 +46,7 @@ Implement any feature using strict Test-Driven Development: write the failing te
    - If implementation requires new dependencies: invoke knowledge-gap.skill first
 
 5. **Run the test — MUST PASS**
-   - Run: `[test command from AGENTS.md]`
+   - Run: `[test command from the project rules]`
    - Confirm the specific test now passes
    - Confirm ALL other tests still pass (no regressions)
    - If tests fail: invoke self-heal.skill (max 5 attempts before escalation)

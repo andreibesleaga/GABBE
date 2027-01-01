@@ -102,7 +102,7 @@ Allow ANY agent at ANY time to load the complete project state and continue as i
 
 ## Memory Loading Order (critical — load in this sequence)
 
-Use the session-start list in `AGENTS.md` §13 (RESUME_POINTER, PROJECT_STATE, CONTINUITY,
+Use the session-start list in the project rules §13 (RESUME_POINTER, PROJECT_STATE, CONTINUITY,
 project/TASKS.md, latest snapshot, integrity-check, clarify). A full resume adds, after
 CONTINUITY: `AUDIT_LOG.md` (last 50 entries) and `semantic/` (project knowledge).
 `RESUME_POINTER.md` is written first on every save by `state-preserve.skill`, so it

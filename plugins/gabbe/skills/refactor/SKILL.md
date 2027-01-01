@@ -18,7 +18,7 @@ Improve code structure, readability, or maintainability while guaranteeing that 
 For existing code without tests, start with `characterization-tests.skill`, then `safe-refactoring.skill` (this skill applies once a green suite covers the code).
 
 1. **Establish the safety net**
-   - Run the full test suite: `[test command from AGENTS.md]`
+   - Run the full test suite: `[test command from the project rules]`
    - If tests fail before you start: STOP — fix the failing tests first (they're not a safe net)
    - Record baseline: number of passing tests, coverage %
 

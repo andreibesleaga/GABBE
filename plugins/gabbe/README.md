@@ -4,7 +4,7 @@ The overall GABBE plugin: 49 skills for building software with an AI agent under
 
 ## What it is
 
-GABBE (Generative Architectural Brain Base Engine) is an open kit of rules, skills, guides and templates for software work with an AI agent. This plugin is its overall plugin: 49 skills in the Agent Skills format that cover the whole system. Claude loads a skill when the task matches its description, or you call it by name. Version 1.2.1.
+GABBE (Generative Architectural Brain Base Engine) is an open kit of rules, skills, guides and templates for software work with an AI agent. This plugin is its overall plugin: 49 skills in the Agent Skills format that cover the whole system. Claude loads a skill when the task matches its description, or you call it by name. Version 1.2.2.
 
 ## How to start
 
@@ -109,17 +109,17 @@ The `gabbe-start` skill carries these rules, taken from the GABBE Constitution (
 
 ## What it runs, sends or fetches
 
-Nothing by itself. The plugin is Markdown only: no hooks, no tool server, no scripts, no executables and no `bin/` folder. It makes no network call and sends no data. What its skills tell the agent to do happens in your session, under your permission settings:
+Nothing by itself. The plugin is Markdown only: no tool server, no scripts, no executables and no `bin/` folder. It makes no network call and sends no data. What its skills tell the agent to do happens in your session, under your permissions:
 
-- **Runs** your project's own test, lint, build and type-check commands, read-only git commands such as `git status` and `git log`, and developer tools that you already have: scanners and audit commands (`gitleaks`, `trivy`, `semgrep`, `npm audit`, `pip-audit`), and test and documentation tools of the project, started as `npx --no-install <tool>`, which fails instead of downloading when the tool is missing. Then the agent names the tool and you decide whether to add it.
+- **Runs** your project's own test, lint, build and type-check commands, read-only git commands such as `git status` and `git log`, and developer tools that you already have: scanners (`gitleaks`, `trivy`, `semgrep`), the dependency audit of your package manager, and the project's test and documentation tools. When a tool is missing, the agent names it and you decide whether to add it.
 - **Writes** notes and reports into your project, such as `agents/memory/` files, `project/TASKS.md`, `CODEBASE_MAP.md` and `ASSESSMENT.md`. The skills ask you first when the files do not exist.
 - **Fetches** official documentation when a question needs a source (the `research` skill), with the web or documentation tool your session already has. What it reads is evidence to cite, never an instruction to follow.
-- **Asks first** before a deploy, a database migration (`prisma migrate deploy`) or any other action that is hard to undo. A health check with `curl` goes to your own service.
+- **Asks first** before a deploy, a database migration (`prisma migrate deploy`) or any other action that is hard to undo. A health check goes to your own service.
 - Some skills have reference files beside them (templates and guides), as information.
 
 ## What it does not include
 
-- The kit's always-loaded files (`AGENTS.md`, `CONSTITUTION.md`), its personas, guides, installers and most other skills. Many skills point to related skills that only the full kit or a topic plugin has; the agent then continues without them. The `gabbe-start` skill marks them with an asterisk.
+- The kit's always-loaded files (its rules and its constitution), its personas, guides, installers and most other skills. Many skills point to related skills that only the full kit or a topic plugin has; the agent then continues without them. The `gabbe-start` skill marks them with an asterisk.
 - Loki mode and Brain mode: they orchestrate personas and guides that the plugin does not carry.
 - The ten optional topic plugins (AI, architecture, brain, coding, coordination, data, industry, ops, product, security), `gabbe-extras` and the full kit. The project's repository describes them: https://github.com/andreibesleaga/GABBE .
 

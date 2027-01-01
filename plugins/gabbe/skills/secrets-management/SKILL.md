@@ -24,8 +24,8 @@ Phase and gate: S02 (where secrets live), S05 (never in code), S06 (secret scan)
 ## Steps
 ### Storage Patterns
 
-### Level 1: Environment Variables (.env)
-- **Dev**: `.env` file (gitignored).
+### Level 1: Environment Variables
+- **Dev**: a local environment file that git ignores.
 - **Prod**: Injected by platform (Vercel/Heroku env vars).
 - *Risk*: Shell history exposure, accidental printenv.
 
@@ -44,7 +44,7 @@ Phase and gate: S02 (where secrets live), S05 (never in code), S06 (secret scan)
 - **Dynamic Secrets** (Db Creds): Vault creates a credential *per session* that expires in 1h.
 
 ## 4. Detection
-- Scan history and tree: `gitleaks git -v` and `gitleaks dir -v .` (`gitleaks detect` is deprecated since v8.19.0). To stop a secret before the commit, install `pre-commit` and add the `gitleaks` hook from the gitleaks repository README (set `rev` to the current release tag).
+- Scan history and tree: `gitleaks git -v` and `gitleaks dir -v .` (`gitleaks detect` is deprecated since v8.19.0). To stop a secret before the commit, the human can add gitleaks as a check that runs before each commit (its repository README says how).
 - Platform control: on GitHub, push protection blocks pushes that contain secrets. A repository administrator or organisation owner turns it on; it needs GitHub Secret Protection (checked 2026-11-21).
 
 ## 4a. Leak response (a secret was committed, logged or sent)
@@ -72,6 +72,6 @@ Secret-scan output, the rotation log, and the leak-response note when a leak hap
 ## Limits and safety
 - Never print, log or commit a secret value. Reports show the variable name, file and line.
 - Do not rotate, revoke or rewrite history yourself. Propose the exact commands and run them after the human confirms. Revoke first, clean up second.
-- `.env` stays in `.gitignore`; check with `git check-ignore .env`.
+- The local environment file stays ignored by git; check with `git check-ignore <file>`.
 - Do not create real secrets. Use placeholders in examples and tests.
 - If your platform provides secret scanning or push protection, turn it on.

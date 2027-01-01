@@ -28,7 +28,7 @@ Create well-structured commits following Conventional Commits spec, pass all qua
    ```bash
    git status           # Review what's changed
    git diff             # Review the actual changes
-   git add [specific files]  # Never: git add -A (risk of including .env or build artifacts)
+   git add [specific files]  # Never: git add -A (risk of including secrets or build artifacts)
    ```
 
 3. **Write a Conventional Commit message**
@@ -92,7 +92,11 @@ Create well-structured commits following Conventional Commits spec, pass all qua
    # Create PR with gh CLI (preferred):
    gh pr create \
      --title "feat(auth): add email verification flow" \
-     --body "$(cat <<'EOF'
+     --body-file pr-body.md
+   ```
+
+   The text of `pr-body.md` (delete the file afterwards):
+   ```markdown
    ## Summary
    - Add email verification requirement for new user accounts
    - Users must verify email before they can log in
@@ -113,8 +117,6 @@ Create well-structured commits following Conventional Commits spec, pass all qua
 
    ## Security Notes
    Verification tokens expire after 24 hours.
-   EOF
-   )"
    ```
 
 7. **Post-PR checklist**
@@ -136,15 +138,15 @@ docs/[description]             # Documentation
 ## Constraints
 - NEVER push directly to main/master — always use feature branches
 - NEVER commit without all quality gates passing
-- NEVER include .env files, credentials, or build artifacts in commits
+- NEVER include files with secrets or build artifacts in commits
 - PR title must be a valid Conventional Commit message
 
 ## Output Format
 Commit created + PR URL. Report: "Committed: [message]. PR: [URL]. All [N] quality gates passed."
 
 ## Limits and safety
-- Never skip hooks or checks (`--no-verify`, `-n`); if a hook fails, fix the cause.
-- Stage named files only; look at `git status` for `.env*`, key files and build output before the commit.
+- Never skip the checks that run before a commit; if one fails, fix the cause.
+- Stage named files only; look at `git status` for files with secrets, key files and build output before the commit.
 - Build branch names from the issue number and a slug of letters, digits and hyphens; do not paste an issue title into a shell command.
 - Put no secrets, exploit payloads or private data from reports into the commit message or PR body.
 - If a public contract changed (API response, CLI flag, schema), mark the commit with an exclamation mark after the type, or add a `BREAKING CHANGE:` footer; ask the human when unsure.

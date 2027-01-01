@@ -2,7 +2,7 @@
 
 **Date:** [YYYY-MM-DD]
 **Author:** [name]
-**Tool and version:** [mutmut | StrykerJS | PIT | Stryker.NET | cargo-mutants] [x.y.z]
+**Tool and version:** [mutmut | StrykerJS | PIT | Stryker.NET | other] [x.y.z]
 
 <!-- Filled at S06 by mutation-testing.skill. The floor is set by the human in ASSURANCE_PLAN. -->
 

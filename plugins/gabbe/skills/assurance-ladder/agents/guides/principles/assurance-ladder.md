@@ -58,8 +58,8 @@ Other standards (for example IEC 61508, ISO 26262, NIST SSDF) were not read for 
 |---|---|
 | Property tests | Hypothesis, fast-check, jqwik, proptest, rapid, FsCheck |
 | Contracts | icontract, deal, JML with OpenJML |
-| Fuzzing | Go native fuzzing, cargo-fuzz, Atheris, Jazzer, Jazzer.js, AFL++ |
-| Mutation | mutmut, StrykerJS, PIT, Stryker.NET, cargo-mutants |
+| Fuzzing | Go native fuzzing, Atheris, Jazzer, Jazzer.js, AFL++ |
+| Mutation | mutmut, StrykerJS, PIT, Stryker.NET |
 | Models | Quint, TLA+ with TLC, Alloy 6, P |
 | Proofs | Dafny, Verus, Kani, Lean 4 |
 

@@ -14,7 +14,7 @@ metadata:
 Move one dependency to a newer version with proof that nothing broke, and a way back. `dependency-lifecycle.skill` sets the policy (cadence, SBOM, EOL); this skill is the procedure for a single upgrade. `dependency-security.skill` owns scanning.
 
 ## Steps
-1. **Inventory.** List outdated and vulnerable packages with the project's tool (`npm outdated`, `npm audit`, `pip list --outdated`, `pip-audit`, `composer outdated`, `go list -u -m all`, `cargo outdated`, whichever is installed). Save the output to `agents/memory/episodic/deps-<date>.txt`.
+1. **Inventory.** List outdated and vulnerable packages with the project's tool (the outdated and audit commands of its package manager). Save the output to `agents/memory/episodic/deps-<date>.txt`.
 2. **Pick one package.** Order: security fixes first, then same-major updates, then majors. A major needs the human's yes (record it in `AUDIT_LOG.md`); the default is same-major only.
 3. **Record the baseline.** Check the working tree is clean for the manifest and lockfile (`git status --short`). Run the full tests and write the pass count. If tests are red or missing, stop: run `characterization-tests.skill` first.
 4. **Read what changed.** Open the changelog or release notes between the current and target version (the package registry page or the repository's CHANGELOG). List breaking changes, removed APIs, changed defaults, new minimum runtime. Search the project for every use of the affected APIs (`grep -rn`). Check transitive changes: compare the lockfile diff after step 4.

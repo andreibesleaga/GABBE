@@ -8,6 +8,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — plugin `gabbe` 1.2.2 (the kit stays 1.2.0)
+
+- **The `gabbe` plugin has its own wording where the plugin directory matches words.** It no longer names package
+  managers, settings files, hooks, variables such as `$TOKEN` or agent files such as `AGENTS.md` ("the project
+  rules" instead). The list is `scripts/claude_plugin_wording.yaml`; the build applies it and refuses a word that is
+  left. The kit's skills and the topic plugins keep their text.
+
 ### Changed — plugins `gabbe` 1.2.1 and `gabbe-security` 1.2.1 (the kit stays 1.2.0)
 
 - **The skills of the `gabbe` plugin use only what is already there.** They no longer tell the agent to install a

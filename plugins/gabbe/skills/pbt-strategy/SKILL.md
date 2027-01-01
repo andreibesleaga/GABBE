@@ -70,7 +70,7 @@ The steps above use Hypothesis syntax; other ecosystems have equivalent librarie
 | Python | Hypothesis | `hypothesis` |
 | JavaScript/TypeScript | fast-check | `fast-check` (development dependency) |
 | Java/Kotlin | jqwik (`@Property`, `@ForAll`) | see the jqwik.net user guide |
-| Rust | proptest | `proptest` under `[dev-dependencies]` in `Cargo.toml` |
+| Rust | proptest | `proptest` (development dependency) |
 | Go | rapid | `pgregory.net/rapid` |
 | C#/F#/VB | FsCheck | NuGet package `FsCheck` (plus `FsCheck.Xunit` or `FsCheck.Nunit`) |
 

@@ -41,7 +41,7 @@ Reusing a stable prompt prefix avoids re-billing it on every call. Sources verif
 Every skill declares `context_cost: low | medium | high` (low <2k tokens, medium 2–8k, high >8k). Load the **minimum** skills/guides needed; prefer `low`-cost skills; only pull `high`-cost context when the task demands it. This caps the input tokens an agent pays for per step.
 
 ### 3. Model tiering (route cheap → escalate)
-Match model power to task difficulty. `gabbe route` decides LOCAL (free/cheap local model) vs REMOTE (SOTA) by complexity + PII. Reserve the most expensive model for genuinely hard, correctness-critical work; default to the cheapest reliable tier (per the AGENTS.md *Default Cost & Budget Optimization* mandate and CONSTITUTION cost article).
+Match model power to task difficulty. `gabbe route` decides LOCAL (free/cheap local model) vs REMOTE (SOTA) by complexity + PII. Reserve the most expensive model for genuinely hard, correctness-critical work; default to the cheapest reliable tier (per the cost section of the project rules and the cost article of the constitution).
 
 ### 4. Batching & off-peak
 For non-latency-sensitive bulk work, async batch APIs run at **−50%** (e.g. Anthropic Message Batches). Schedule large non-interactive runs (audits, migrations, regen) as batches.

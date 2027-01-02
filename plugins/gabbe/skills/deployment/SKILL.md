@@ -54,7 +54,7 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
    ```bash
    # Run migrations BEFORE deploying new code (backward compatible)
    # This ensures rollback is possible without data issues
-   # The command is the one of the project's own migration tool
+   # Record here: the exact command of the project's own migration tool, and the target database
    ```
 
    **Python images:** the same checks; use a slim base image with a fixed version.
@@ -107,7 +107,7 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
     ```bash
     # Document before deploying:
     # 1. Previous stable version: v1.2.3
-    # 2. Rollback command: the one of your platform
+    # 2. Rollback command: the command for your platform
     # 3. Database: were there migrations? Can they be rolled back?
     # 4. Cache: does rollback require cache flush?
     # 5. Decision maker: who approves the rollback call?

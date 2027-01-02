@@ -67,7 +67,7 @@ Create well-structured commits following Conventional Commits spec, pass all qua
    temp                 # Never commit temporary code
    ```
 
-4. **Create the commit** (steps 4 to 6 run only when the human asked for a commit, push or pull request in this request; otherwise show the exact commands and stop)
+4. **Create the commit** (steps 4 to 6 run only when the human asked for a commit, push or pull request in this request; otherwise describe the step and stop)
    ```
    feat(auth): add email verification flow
 

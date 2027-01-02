@@ -8,6 +8,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed — plugin `gabbe` 1.2.3 (the kit stays 1.2.0)
+
+- Five more skills of the plugin (`deployment`, `secrets-management`, `git-workflow`, `mutation-testing`,
+  `pbt-strategy`) describe a step instead of giving the command of a build tool, a Git host or a cluster, and no
+  longer speak of environment files. The same words are gone from the other skills of the plugin, and the build
+  refuses them. The kit's skills keep their commands.
+
 ### Changed — plugin `gabbe` 1.2.2 (the kit stays 1.2.0)
 
 - **The `gabbe` plugin has its own wording where the plugin directory matches words.** It no longer names package

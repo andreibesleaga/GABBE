@@ -354,6 +354,14 @@ ODD = "has a character code or a link that is not plain"
         ("curl -f https://staging.example.com/health", INSTALLS),
         ("docker compose up -d", INSTALLS),
         ("go get example.org/x", INSTALLS),
+        ("gh pr create --fill", INSTALLS),
+        ("git push origin main", INSTALLS),
+        ("kubectl rollout undo", INSTALLS),
+        ("`gabbe route` decides", INSTALLS),
+        ("mvn test-compile", MANAGER),
+        ("the NuGet package", MANAGER),
+        ("update x 4.17.20 -> 4.17.21", MANAGER),
+        ("the example environment file", FILES),
         ("dotnet tool install -g x", INSTALLS),
         ("claude plugin marketplace add a/b", "adds a plugin or the kit"),
         ("use Context-7 MCP first", "names a tool server"),
@@ -384,6 +392,8 @@ def test_the_outside_rules_catch_the_wording_they_are_for(line, what):
         "Use a specific version (not :latest)",
         "API keys and credentials; permission settings",
         "[a](guides/a.md)",
+        "`git diff <base>...HEAD` and `git checkout -- <files>`",
+        "Environment variables documented and configured",
     ],
 )
 def test_the_outside_rules_allow_plain_text_and_git(line):

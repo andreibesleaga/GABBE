@@ -58,5 +58,5 @@ Pick, per component, the cheapest verification level that matches its risk, get 
 - Agents are weak at writing both the specification and the proof; a reported success proves only what the specification says. The human reviews the specification, not the proof.
 - A level-3 result covers the small core under its stated assumptions, not the product.
 - Never lower a level or weaken a property to make a check pass; narrow the claim in the plan and ask the human.
-- Install tools in the user's project only after step 4 approval; never add them to the kit.
+- A tool comes into the user's project only after step 4 approval, never into the kit.
 - If a tool named here is not installed and cannot be installed, mark the component "level not reached" with the reason.

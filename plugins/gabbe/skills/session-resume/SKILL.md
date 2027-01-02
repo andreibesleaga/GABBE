@@ -51,10 +51,10 @@ Allow ANY agent at ANY time to load the complete project state and continue as i
 7. **Run integrity-check.skill** (before starting any new work)
    - Verify current codebase matches the state recorded in memory
    - Catch: any changes made outside of agent sessions, merge conflicts, etc.
-   - Compare memory checksums: read the `## Memory Checksums` block of the latest snapshot and run
-     `sha256sum agents/memory/PROJECT_STATE.md agents/memory/AUDIT_LOG.md agents/memory/CONTINUITY.md`.
+   - Compare memory checksums: read the `## Memory Checksums` block of the latest snapshot and take the
+     SHA-256 of the same three files again.
      PROJECT_STATE.md and CONTINUITY.md may have changed since the snapshot. For the append-only AUDIT_LOG.md, check the first lines:
-     `head -n <N> agents/memory/AUDIT_LOG.md | sha256sum` (N is the line count in the block) must equal the recorded value.
+     The SHA-256 of the first N lines of `agents/memory/AUDIT_LOG.md` (N is the line count in the block) must equal the recorded value.
      A difference in AUDIT_LOG.md, or no checksum block, goes into the report for the human; do not continue silently.
    - If integrity fails: investigate before proceeding
 

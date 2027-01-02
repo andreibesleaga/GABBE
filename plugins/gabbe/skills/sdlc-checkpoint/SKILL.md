@@ -172,17 +172,12 @@ Snapshot names: `S00_discovery`, `S01_requirements`, `S02_architecture`, `S03_te
    ```
 
 7. **Record memory checksums** (after steps 5 and 6, so the files are final for this checkpoint)
-   ```bash
-   sha256sum agents/memory/PROJECT_STATE.md agents/memory/AUDIT_LOG.md agents/memory/CONTINUITY.md
-   wc -l agents/memory/AUDIT_LOG.md
-   ```
-   Append both outputs under `## Memory Checksums` at the end of the snapshot file. This is the only write to a snapshot after step 4. `session-resume.skill` compares these values on resume: later changes to PROJECT_STATE.md and CONTINUITY.md are normal, but the first lines of the append-only AUDIT_LOG.md must still match.
+   Take the SHA-256 of `agents/memory/PROJECT_STATE.md`, `agents/memory/AUDIT_LOG.md` and `agents/memory/CONTINUITY.md`,
+   and the line count of `agents/memory/AUDIT_LOG.md`.
+   Append the results under `## Memory Checksums` at the end of the snapshot file. This is the only write to a snapshot after step 4. `session-resume.skill` compares these values on resume: later changes to PROJECT_STATE.md and CONTINUITY.md are normal, but the first lines of the append-only AUDIT_LOG.md must still match.
 
-8. **Tag git commit** (propose the command below to the human; run it only when the human asked for a tag in this request)
-   ```bash
-   git tag checkpoint/S<NN>-<name> -m "SDLC checkpoint: [phase] completed"
-   # Note: only tag if working directory is clean (all changes committed)
-   ```
+8. **Tag the checkpoint** (propose it to the human; do it only when the human asked for a tag in this request)
+   Tag name: `checkpoint/S<NN>-<name>`. Message: `SDLC checkpoint: [phase] completed`. Only when the working directory is clean (all changes committed).
 
 ## Constraints
 - NEVER create a checkpoint if gate criteria are not met

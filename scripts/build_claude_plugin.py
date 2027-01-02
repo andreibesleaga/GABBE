@@ -181,18 +181,21 @@ START_SKILL = "gabbe-start"
 # A plugin whose text changed between two kit releases has its own version here; every
 # other plugin carries the kit version. Raise it whenever a file of that plugin changes,
 # and remove the entry when a kit release passes it.
-PLUGIN_VERSIONS = {CORE_PLUGIN: "1.2.2", "gabbe-security": "1.2.1"}
+PLUGIN_VERSIONS = {CORE_PLUGIN: "1.2.3", "gabbe-security": "1.2.1"}
 # Wording that the overall plugin must not carry. Claude's plugin directory matches words in
-# every file, harmless or not (its report of 2 January 2027): install steps, download and
+# every file, harmless or not (its reports of 1 and 2 January 2027): install steps, download and
 # shell commands, package manager names, variables such as $TOKEN, and the names of settings,
 # credentials, hook and agent files.
 OUTSIDE = {
     "names a package manager": re.compile(
-        r"\b(?:npm|npx|pnpm|yarn|bunx?|pip|pipx|uvx?|composer|cargo|brew|apt|apt-get)\b"
+        r"\b(?:npm|npx|pnpm|yarn|bunx?|pip|pipx|uvx?|composer|cargo|brew|apt|apt-get"
+        r"|mvn|[Mm]aven|gradle|dotnet|[Nn]u[Gg]et)\b|\bpom\.xml\b|\d+\.\d+\.\d+ -> \d"
     ),
     "installs, downloads or runs an image": re.compile(
         r"\b(?:curl|wget)\b|\bdocker (?:build|compose|pull|run|scout)\b|\bgo get\b"
-        r"|\btool install\b|\bgit clone\b|\binstall `"
+        r"|\btool install\b|\binstall `|\bgit (?:clone|add|commit|push)\b"
+        r"|\bgh (?:pr|api|release|repo)\b|\bkubectl\b|\bsha256sum\b"
+        r"|\bgabbe (?:route|forecast|runs|replay|resume|init)\b"
     ),
     "adds a plugin or the kit": re.compile(
         r"\bplugin (?:marketplace|install)\b|\bmarketplace add\b|gabbe-kit", re.I
@@ -204,7 +207,7 @@ OUTSIDE = {
     "names a settings, credentials or agent file": re.compile(
         r"\b(?:AGENTS|CLAUDE|GEMINI|CONSTITUTION)\.md\b|\.env\b|\.npmrc\b|\.claude/|\.cursor\b"
         r"|\bpackage(?:-lock)?\.json\b|\bcomposer\.json\b|\bCargo\.toml\b|docker-compose"
-        r"|\bsettings\.json\b|\bconfig\.json\b"
+        r"|\bsettings\.json\b|\bconfig\.json\b|\benvironment files?\b|\bprintenv\b|\bcreds\b"
     ),
     "names a hook or an agent option": re.compile(
         r"\bhooks?\b|\b(?:SessionStart|PreToolUse|PostToolUse|UserPromptSubmit)\b"

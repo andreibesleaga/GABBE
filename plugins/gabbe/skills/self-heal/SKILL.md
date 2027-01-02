@@ -60,7 +60,7 @@ Before starting, read `agents/memory/CONTINUITY.md`:
      - **Known error** (in CONTINUITY.md) → apply past solution
      - **Type error** → fix types without changing logic
      - **Test failure** → determine: is test wrong (false positive) OR implementation wrong?
-     - **Import/dependency error** → check package installed, correct version
+     - **Import/dependency error** → check that the package is there, in the right version
      - **Runtime error** → check data shape, null guards, async/await
      - **Build error** → check syntax, missing exports, circular imports
      - **Unknown error** → invoke research.skill

@@ -25,9 +25,9 @@ Phase and gate: S02 (where secrets live), S05 (never in code), S06 (secret scan)
 ### Storage Patterns
 
 ### Level 1: Environment Variables
-- **Dev**: a local environment file that git ignores.
-- **Prod**: Injected by platform (Vercel/Heroku env vars).
-- *Risk*: Shell history exposure, accidental printenv.
+- **Dev**: values kept on the developer's machine, outside git.
+- **Prod**: given to the program by the platform when it starts.
+- *Risk*: a value shown in the shell history or in a printed list of variables.
 
 ### Level 2: Secret Ops (SOPS / Encrypted Git)
 - Secrets stored in git but encrypted with KMS/PGP.
@@ -41,7 +41,7 @@ Phase and gate: S02 (where secrets live), S05 (never in code), S06 (secret scan)
 
 ## 3. Secret Rotation
 - **Static Secrets** (API Keys): Rotate on a schedule the project sets (90 days is a common default; write the chosen period in `project/SECURITY_BASELINE.md`) and at once after any leak.
-- **Dynamic Secrets** (Db Creds): Vault creates a credential *per session* that expires in 1h.
+- **Dynamic Secrets** (database access): Vault creates a credential *per session* that expires in 1h.
 
 ## 4. Detection
 - Scan history and tree: `gitleaks git -v` and `gitleaks dir -v .` (`gitleaks detect` is deprecated since v8.19.0). To stop a secret before the commit, the human can add gitleaks as a check that runs before each commit (its repository README says how).
@@ -63,7 +63,7 @@ Done when every line has a result in the incident note. The human runs or confir
 - **Better**: Use "External Secrets Operator" to sync from AWS/Vault.
 
 ## Constraints
-- No secret in code, config files in git, logs, chat or reports.
+- No secret in code, in git, logs, chat or reports.
 - Each secret has an owner, a store and a rotation period.
 
 ## Output Format
@@ -72,6 +72,6 @@ Secret-scan output, the rotation log, and the leak-response note when a leak hap
 ## Limits and safety
 - Never print, log or commit a secret value. Reports show the variable name, file and line.
 - Do not rotate, revoke or rewrite history yourself. Propose the exact commands and run them after the human confirms. Revoke first, clean up second.
-- The local environment file stays ignored by git; check with `git check-ignore <file>`.
+- Local secret values stay outside git; check that git ignores the file that holds them.
 - Do not create real secrets. Use placeholders in examples and tests.
 - If your platform provides secret scanning or push protection, turn it on.

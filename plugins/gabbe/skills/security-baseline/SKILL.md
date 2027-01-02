@@ -52,5 +52,5 @@ Give the project one security path through S01 to S13: a minimum for every proje
 ## Limits and safety
 - This is a plan and an evidence list. It does not enforce anything: branch protection, required checks and secret scanning come from your platform (see the guide).
 - A filled table shows that steps were done, not that the software is secure. Say so in the S07 summary.
-- Do not install tools in the user's project without the human's yes. Do not lower a tier or accept a risk for the human.
+- Add no tool to the user's project without the human's yes. Do not lower a tier or accept a risk for the human.
 - Standards named in the guide change. Re-check the edition on the build day before quoting it.

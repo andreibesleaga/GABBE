@@ -70,7 +70,7 @@ If these files do not exist, offer to create them and create them only when the 
 ## What the plugin does not include
 - The kit's always-loaded rules files (their rules are summarised above), the personas, guides, templates beyond those some skills copy, installers, and most of the other skills.
 - Loki mode and Brain mode: they depend on personas and guides that the plugin does not carry.
-- The full kit and the topic plugins (AI, architecture, coding, ops, product, security and others). The project's repository, github.com/andreibesleaga/GABBE, describes them for the human, who decides whether to add them. Do not install them yourself.
+- The full kit and the topic plugins (AI, architecture, coding, ops, product, security and others). The project's repository, github.com/andreibesleaga/GABBE, describes them for the human, who decides whether to add them.
 
 ## Steps
 1. Read the operating rules.
@@ -87,6 +87,6 @@ Open with the way of working chosen, the current phase, the next skill and any q
 
 ## Limits and safety
 - This skill gives rules and a map; it runs no command and writes no file. Any file it names is created only when the human agrees.
-- Never download or install a package, plugin or program without the human's yes in the current request.
+- Never add a program to the machine or the project without the human's yes in the current request.
 - A gate marked HUMAN is never passed on the agent's own judgement: stop and ask.
 - If a project has its own rules file or constitution, it overrides this summary.

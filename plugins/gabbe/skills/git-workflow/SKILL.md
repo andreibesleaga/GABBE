@@ -28,8 +28,8 @@ Create well-structured commits following Conventional Commits spec, pass all qua
    ```bash
    git status           # Review what's changed
    git diff             # Review the actual changes
-   git add [specific files]  # Never: git add -A (risk of including secrets or build artifacts)
    ```
+   Stage only the files of this change, by name, never everything at once (risk of including secrets or build artifacts).
 
 3. **Write a Conventional Commit message**
 
@@ -54,7 +54,7 @@ Create well-structured commits following Conventional Commits spec, pass all qua
    ```
    feat(auth): add OAuth2 Google login with refresh tokens
    fix(api): resolve N+1 query in users list endpoint
-   sec(deps): update lodash 4.17.20 -> 4.17.21 (CVE-2021-23337)
+   sec(api): reject unsigned webhook calls
    test(domain): add unit tests for Order aggregate invariants
    refactor(application): extract CreateOrderUseCase from OrderController
    ```
@@ -68,34 +68,23 @@ Create well-structured commits following Conventional Commits spec, pass all qua
    ```
 
 4. **Create the commit** (steps 4 to 6 run only when the human asked for a commit, push or pull request in this request; otherwise show the exact commands and stop)
-   ```bash
-   git commit -m "feat(auth): add email verification flow
+   ```
+   feat(auth): add email verification flow
 
    - Add email_verified_at column to users table
    - Send verification email on registration
    - Add /auth/verify endpoint
    - Block login for unverified accounts
 
-   Closes #42"
+   Closes #42
    ```
 
 5. **Create a feature branch** (if working on main without a branch)
-   ```bash
-   git checkout -b feat/[issue-number]-[brief-description]
-   # Example: git checkout -b feat/42-email-verification
-   ```
+   Name it `feat/[issue-number]-[brief-description]`, for example `feat/42-email-verification`.
 
 6. **Push and create PR**
-   ```bash
-   git push origin [branch-name]
-
-   # Create PR with gh CLI (preferred):
-   gh pr create \
-     --title "feat(auth): add email verification flow" \
-     --body-file pr-body.md
-   ```
-
-   The text of `pr-body.md` (delete the file afterwards):
+   Push the branch, then open the pull request with the tool of the Git host. Title:
+   `feat(auth): add email verification flow`. Text:
    ```markdown
    ## Summary
    - Add email verification requirement for new user accounts

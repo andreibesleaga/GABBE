@@ -27,29 +27,10 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
    ```
 
 2. **Verify CI/CD pipeline**
-   ```yaml
-   # GitHub Actions example structure to verify:
-   jobs:
-     test:
-       runs-on: ubuntu-latest
-       steps:
-         - uses: actions/checkout@v4
-         - run: [install command]
-         - run: [test command]          # Must be here
-         - run: [typecheck command]     # Must be here
-         - run: [lint command]          # Must be here
-         - run: [security scan]        # Must be here
-
-     build:
-       needs: [test]  # Build only after tests pass
-       steps:
-         - run: [build the image, tagged with the commit]
-         - run: [scan that image]            # Container scan
-
-     deploy-staging:
-       needs: [build]
-       environment: staging  # Requires manual approval in GitHub
-   ```
+   Read the workflow files and check the order of the jobs:
+   - the test job sets up the project, then runs the tests, the type check, the linter and the security scan;
+   - the build job starts only after the tests pass, and scans the image it built;
+   - the staging job starts only after the build, and a person approves it.
 
 3. **Docker container security check**
    Read the image definition and check each line:
@@ -59,38 +40,21 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
    - dependencies come from the lockfile, without development dependencies;
    - one port and one start command.
 
-   ```bash
-   # Scan container for vulnerabilities
-   trivy image app:1.4.2 --severity HIGH,CRITICAL
-   ```
+   Then scan the finished image with the project's scanner (for example Trivy), for findings rated high or critical.
 
 4. **IaC security check** (if applicable)
-   ```bash
-   # Terraform/Kubernetes manifests
-   checkov -d infra/
-   tfsec infra/terraform/
-
-   # Kubernetes
-   kubesec scan infra/kubernetes/deployment.yaml
-   ```
+   Scan the Terraform and Kubernetes files with the project's scanner (for example Checkov or Kubesec).
 
 5. **Environment configuration**
-   ```bash
-   # Verify all required env vars are documented and configured
-   # Check: the example environment file has all vars without values
-   # Check: production env vars set in GitHub Secrets / AWS SSM / Vault
-
-   # Never: env vars with secrets in CI/CD config files
-   # Never: a compose file with hardcoded production secrets
-   ```
+   - Every variable the program needs is documented, without its value.
+   - Production values are in the secret store of the platform.
+   - No value is written in the pipeline or in the compose file.
 
 6. **Database migration execution** (before deploying new code). Show the exact command and the target database, and run it only after the human confirms.
    ```bash
    # Run migrations BEFORE deploying new code (backward compatible)
    # This ensures rollback is possible without data issues
-
-   # The command is the migration tool's own, for example:
-   #   Prisma: prisma migrate deploy    Laravel: php artisan migrate    Alembic: alembic upgrade head
+   # The command is the one of the project's own migration tool
    ```
 
    **Python images:** the same checks; use a slim base image with a fixed version.
@@ -117,13 +81,13 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
      const response = await request.post('/auth/login', {
        data: { email: 'test@example.com', password: 'wrong' }
      });
-     expect(response.status()).toBe(401); // Wrong creds — correct behavior
+     expect(response.status()).toBe(401); // refused, as it should be
    });
    ```
 
 9. **Production deployment gate**
    - Requires human approval (configured in CI/CD environment protection rules)
-   - Propose the tag command `git tag v[semver] -m "Release [version]"` and the GitHub Release text; the human runs them, or the request asked for them
+   - Propose the version tag `v[semver]` and the text of the GitHub Release; the human makes them, or the request asked for them
    - For the go/no-go decision before this step see `release-validation.skill`
 
 10. **Post-deployment verification**
@@ -143,21 +107,18 @@ Ensure software is deployed safely, securely, and repeatably. Verify CI/CD pipel
     ```bash
     # Document before deploying:
     # 1. Previous stable version: v1.2.3
-    # 2. Rollback command: kubectl rollout undo deployment/app
+    # 2. Rollback command: the one of your platform
     # 3. Database: were there migrations? Can they be rolled back?
     # 4. Cache: does rollback require cache flush?
     # 5. Decision maker: who approves the rollback call?
 
-    # Kubernetes rollback:
-    kubectl rollout undo deployment/app --to-revision=N
-
-    # Compose rollback: start the previous image version (v1.2.3) again
+    # Rollback: start the previous version (v1.2.3) again
     ```
 
 ## Constraints
 - NEVER deploy to production without first deploying and testing on staging
 - NEVER skip container security scan in CI/CD pipeline
-- NEVER commit secrets to CI/CD config files
+- NEVER write a secret in the pipeline definition
 - Production deployment ALWAYS requires human approval
 - Always have a tested rollback plan before deploying
 

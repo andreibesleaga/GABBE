@@ -17,7 +17,7 @@ Run through each section. Mark items:
 
 ## 1. Authentication & Authorization
 
-- [ ] No hardcoded credentials in source code or config files
+- [ ] No hardcoded credentials in the repository
 - [ ] Passwords hashed with Argon2id (bcrypt only on legacy systems, work factor >= 10) — never MD5, SHA1, SHA256
 - [ ] Session tokens are cryptographically random (>= 128 bits entropy)
 - [ ] JWT tokens: algorithm enforced (HS256/RS256), expiry set (<= 15 min access token)
@@ -51,7 +51,7 @@ Run through each section. Mark items:
 - [ ] Sensitive data (PII, health data, financial) encrypted at rest
 - [ ] All connections use TLS 1.2+ (TLS 1.3 preferred); no HTTP for sensitive data
 - [ ] Secrets stored in environment variables or secrets manager (not in code or git)
-- [ ] Local environment files ignored by git
+- [ ] Local secret values kept outside git
 - [ ] API keys, tokens, connection strings not in git history (run: `gitleaks detect`)
 - [ ] PII not logged (no email, name, phone, IP, SSN in log statements)
 - [ ] Payment card data not stored (use tokenization — e.g., Stripe token instead of PAN)

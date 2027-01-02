@@ -52,7 +52,7 @@ Write/refresh, in order (cheapest-first so a cutoff mid-flush still leaves the m
 5. `agents/memory/CONTINUITY.md` — any new lesson / failed approach to avoid repeating.
 6. `project/TASKS.md` — status of all in-progress tasks; if stopping mid-task, note exactly where and why.
 
-If the optional `gabbe` CLI is present, its checkpoint/replay (`gabbe runs`, `gabbe replay`, `gabbe resume`) augments this — but the Markdown files above are the **authoritative, CLI-independent** record and must always be current on their own.
+If the optional `gabbe` CLI is present, its checkpoints and replay add to this — but the Markdown files above are the **authoritative, CLI-independent** record and must always be current on their own.
 
 ## Resume contract
 A new session must be able to fully recover using ONLY these files via `session-resume.skill`. Before declaring a save complete, sanity-check: "If I disappeared right now, could a fresh agent read RESUME_POINTER.md + the snapshot and continue correctly?" If not, the save is incomplete.

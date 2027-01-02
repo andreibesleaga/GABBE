@@ -47,4 +47,4 @@ Scanner outputs, `sbom.cdx.json` and `sbom.spdx.json`, and the provenance level 
 - Run scanners that read untrusted manifests in the project's CI or a disposable environment, without production credentials.
 - Never change pinned versions to `latest` and never upgrade everything to clear warnings. One change at a time, tested (`ops/dependency-upgrade.skill.md`).
 - Add a vulnerability to an ignore list only after the human accepted the risk and a row exists in the open risks of `project/SECURITY_BASELINE.md`.
-- Install scanners in the user's project only, and only after the human says yes. Never add them to the kit.
+- A scanner comes into the user's project only after the human says yes, never into the kit.

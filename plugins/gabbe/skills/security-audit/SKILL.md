@@ -24,8 +24,8 @@ Phase and gate: S07 (security review, human sign-off). Lead: ops-security. Evide
 
    **Static analysis (SAST):**
    ```bash
-   semgrep scan --config p/security-audit --error src/   # --error: exit 1 when there are findings
-   bandit -r src/                                         # Python (not re-verified)
+   # semgrep with its security rules on src/, and a failing exit status when there are findings
+   # Python: bandit on src/ (not re-verified)
    ```
    For JS/TS use ESLint with `eslint-plugin-security` if the project has it configured; for Laravel use the project's Enlightn setup (neither re-verified).
 
@@ -86,13 +86,8 @@ Phase and gate: S07 (security review, human sign-off). Lead: ops-security. Evide
    - Check git history for secrets that were committed and removed
 
 4. **Container and infrastructure security** (if applicable)
-   ```bash
-   trivy image [image-name]          # container image scan
-   trivy fs .                        # filesystem scan
-   trivy config .                    # misconfiguration scan of IaC files
-   checkov -d infra/                 # IaC security (Terraform, Dockerfile, Kubernetes ...)
-   ```
-   Command names and flags checked against the Trivy and Checkov documentation on 2026-11-21.
+   With the project's scanners (for example Trivy and Checkov): the container image, the file system, and the
+   infrastructure files (Terraform, Kubernetes, image definitions).
 
 5. **Generate security report**
    ```markdown
@@ -104,7 +99,7 @@ Phase and gate: S07 (security review, human sign-off). Lead: ops-security. Evide
    - [CRITICAL] file.ts:42 — SQL injection via unsanitized input in search endpoint
 
    ### High Findings
-   - [HIGH] CVE-2024-XXXXX — lodash 4.17.20 has prototype pollution vulnerability
+   - [HIGH] CVE-2024-XXXXX — [library and version] has a known vulnerability
 
    ### Medium Findings
    - [MEDIUM] Missing rate limiting on /auth/login endpoint
@@ -142,5 +137,5 @@ Security audit report with CRITICAL/HIGH/MEDIUM/LOW findings, saved as `docs/sec
 - Report all findings unfiltered. You may sort the view. Do not drop a finding or lower its severity without a risk acceptance by the human, recorded in the open risks of `project/SECURITY_BASELINE.md`.
 - Run dynamic tests only against a test environment with test credentials, never the deploy credential.
 - Reports can hold code snippets and key fragments. Keep them in `docs/security/` of a private repository and mask secrets.
-- Install scanners in the user's project only, after the human says yes.
+- A scanner comes into the user's project only after the human says yes.
 - A clean scan is a sample. State what was not scanned.

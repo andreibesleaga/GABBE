@@ -20,17 +20,17 @@ A mutation tool makes small faults ("mutants") in the code and re-runs the tests
 |---|---|---|
 | Python | mutmut | `mutmut run`, then `mutmut browse` |
 | JavaScript/TypeScript | StrykerJS | `stryker run`, with the project's own copy |
-| Java | PIT (plugin in `pom.xml`) | `mvn test-compile org.pitest:pitest-maven:mutationCoverage` |
-| C# | Stryker.NET | `dotnet stryker` in the test project |
+| Java | PIT | its mutation coverage goal, in the project's build |
+| C# | Stryker.NET | its own command, in the test project |
 
-   The tool is missing from the project? Name it and stop: it is a new dependency, and the human adds it from the tool's own documentation.
+   The project does not have the tool? Name it and stop; the human decides.
 
    No tool is listed for another language: say so in the report and use level 1 without a floor. Done when the tool runs once on the project.
 2. Scope to changed code, not the whole repository.
    - StrykerJS: set `mutate` to the changed files, for example `"mutate": ["src/orders/*.ts", "!src/**/*.spec.ts"]`; `--incremental` reuses earlier results (stored in `reports/stryker-incremental.json`).
-   - Stryker.NET: `dotnet stryker --since:main`.
+   - Stryker.NET: its option `--since:main`.
    - mutmut: `mutmut run "my_module*"` or `only_mutate` in `[tool.mutmut]`; it re-tests only changed functions between runs.
-   - PIT: restrict with `targetClasses` and `targetTests`; its documented change-based mode comes from the paid arcmutate extension, so do not assume it.
+   - PIT: restrict with `targetClasses` and `targetTests`; its change-based mode is a paid product, so do not assume it.
 3. Run it. Tests must be green first, and a mutation run is slower than a test run: run it at S06 and nightly, not on every save.
 4. Read each survivor (Rust: `mutants.out/missed.txt`; mutmut: `mutmut browse`; Stryker and PIT: the HTML report). Classify it:
    - Test gap: write a test that fails on the mutant and passes on the real code.

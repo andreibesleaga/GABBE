@@ -64,7 +64,7 @@ controls exist only if you set them up. The baseline lists them so the S07 revie
 | Agent permissions, sandbox | what an agent can run | the configuration of the agent tool; `agent-sandboxing` |
 
 ## 4. Rules for tools named in the skills
-- Tools run in the user's project, never inside the kit. Install only after the human says yes.
+- Tools run in the user's project, never inside the kit. A new tool needs the human's yes.
 - Pin each tool's version in the baseline table (section 4 of the template). Re-check commands against the
   tool's own documentation when you change the version.
 - A tool that is not installed is reported "not run". A regex search is not a substitute for a scanner.
